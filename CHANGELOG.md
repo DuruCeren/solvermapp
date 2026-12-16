@@ -19,6 +19,12 @@ All notable changes are listed here. The format follows
   - derivatives whose orders do not match (`\frac{d^2x}{dt^3}`).
 
   In 1.0.0 such equations could be read as ordinary equations, and their exported code was wrong. Saved projects are checked again when they are opened.
+- The README's link to the app pointed to a placeholder address; it now opens the app.
+
+### Added
+
+- The app page describes itself to search engines and link previews (description, preview image, software metadata).
+- The README opens with a short animation, from the equations to the code.
 
 ## [1.0.0] - 2026-10-28
 
