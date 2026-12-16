@@ -6,6 +6,10 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
+Includes the fixes prepared as 1.0.1, which was not released on its own.
+
 ### Added
 
 - **ODEs of any order, up to fifth:** `\frac{d^3x}{dt^3} = ...`, `\frac{d^n x}{dt^n}`, `\dddot{x}` and `\ddddot{x}`, alone or times a coefficient. A card of order n is integrated as a chain of n first-order equations, the way second-order ODEs already were.
@@ -14,31 +18,25 @@ All notable changes are listed here. The format follows
   - The card, the code comments and the report say the order and name the states; the type badge shows *3rd order*, *4th order*, ...
   - Plain math: `d3x/dt3` (and any order up to 9 in the notation).
 - Export test against exact solutions: x''' = -x, y'''' = -4y (written with dots), and a third-order equation with a coefficient and lower derivatives on the right side; Python, Fortran and the browser agree with the exact values to 3e-10.
+- The app page describes itself to search engines and link previews (description, preview image, software metadata).
+- The README opens with a short animation, from the equations to the code.
 
 ### Changed
 
 - The Values table of an ODE card lists its states first, in order (x, ẋ, ẍ), then the other inputs.
-- Derivatives above fifth order are refused (*Not supported yet*); before, everything above second order was.
-
-## [1.0.1] - 2026-12-16
 
 ### Fixed
 
-- Equations in notation that is not solved yet are now refused instead of misread. They get the type **✕ Not supported yet**, the card says why and what to write instead, and they are left out of the plan, the dependency graph, the variables, the code, the report and the flowchart. The Plan, Code and Report tabs say which equations were left out. This covers:
+- Equations in notation that is not solved are now refused instead of misread. They get the type **✕ Not supported yet**, the card says why and what to write instead, and they are left out of the plan, the dependency graph, the variables, the code, the report and the flowchart. The Plan, Code and Report tabs say which equations were left out. This covers:
   - partial derivatives (`\partial`) and `\nabla`;
-  - derivatives above second order (`\frac{d^3x}{dt^3}`, `\dddot{x}`), and derivatives written with primes (`x'''`) or as `x^{(n)}`;
+  - derivatives above fifth order, and derivatives written with primes (`x'''`) or as `x^{(n)}`;
   - a derivative of an expression (`\frac{d}{dx}\left(k \frac{dT}{dx}\right)`);
-  - a derivative on the right side, except `\frac{dx}{dt}` in a second-order ODE (the rate state);
+  - a derivative on the right side, except the lower derivatives of an ODE's own state;
   - a derivative on the left side that is not an ODE (`m \ddot{x} + c \dot{x} + k x = 0` written as a sum);
   - derivatives whose orders do not match (`\frac{d^2x}{dt^3}`).
 
   In 1.0.0 such equations could be read as ordinary equations, and their exported code was wrong. Saved projects are checked again when they are opened.
 - The README's link to the app pointed to a placeholder address; it now opens the app.
-
-### Added
-
-- The app page describes itself to search engines and link previews (description, preview image, software metadata).
-- The README opens with a short animation, from the equations to the code.
 
 ## [1.0.0] - 2026-10-28
 
@@ -102,6 +100,6 @@ First public release.
   - stiff ODEs.
 - Equations of these kinds are not refused yet: they can be misread, and their exported code is wrong. See [ROADMAP.md](ROADMAP.md).
 
-[Unreleased]: https://github.com/DuruCeren/solvermapp/compare/v1.0.1...HEAD
-[1.0.1]: https://github.com/DuruCeren/solvermapp/compare/v1.0.0...v1.0.1
+[Unreleased]: https://github.com/DuruCeren/solvermapp/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/DuruCeren/solvermapp/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DuruCeren/solvermapp/releases/tag/v1.0.0

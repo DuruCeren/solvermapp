@@ -83,7 +83,7 @@ These are planned (see [ROADMAP.md](ROADMAP.md)), but version 1.0 does not solve
 
 An equation with `\partial`, `\nabla`, a derivative above fifth order, or a derivative that is not the left side of an ODE is marked **✕ Not supported yet** on its card, with what to write instead. It is left out of the plan, the code, the report and the flowchart, so it cannot produce wrong code.
 
-> **Using 1.0.0?** It does not refuse these equations yet: it may read them as ordinary equations and export wrong code. Update to 1.0.1.
+> **Using 1.0.0?** It does not refuse these equations yet: it may read them as ordinary equations and export wrong code. Update to 1.1.0 or later.
 
 ## The generated code
 
