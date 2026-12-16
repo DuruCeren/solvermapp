@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-16
+
 ### Fixed
 
 - Equations in notation that is not solved yet are now refused instead of misread. They get the type **✕ Not supported yet**, the card says why and what to write instead, and they are left out of the plan, the dependency graph, the variables, the code, the report and the flowchart. The Plan, Code and Report tabs say which equations were left out. This covers:
@@ -80,5 +82,6 @@ First public release.
   - stiff ODEs.
 - Equations of these kinds are not refused yet: they can be misread, and their exported code is wrong. See [ROADMAP.md](ROADMAP.md).
 
-[Unreleased]: https://github.com/DuruCeren/solvermapp/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/DuruCeren/solvermapp/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/DuruCeren/solvermapp/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/DuruCeren/solvermapp/releases/tag/v1.0.0
