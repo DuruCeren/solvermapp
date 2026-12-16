@@ -184,7 +184,48 @@ try {
   $("cardLatex").value = "y_{n+1} = y_n + 1"; $("cardLatex").dispatchEvent(new Event("input", { bubbles: true }));
   L("LaTeX stays LaTeX", activeEq().latex === "y_{n+1} = y_n + 1" && activeEq().typed === undefined && $("typedNote").hidden && activeEq().archetype === "marching");
 
+  // Notation that is not solved yet is refused: type "unsupported", left out of the plan, code, report and flowchart
+  { projectData = normalizeProject(__TOUR__); refreshAll(); switchTab("vault"); newEquation();
+    const typeIn = tex => { $("cardLatex").value = tex; $("cardLatex").dispatchEvent(new Event("input", { bubbles: true })); };
+    const bad = activeEq(); bad.name = "Heat PDE";
+    typeIn("\\frac{\\partial \\psi}{\\partial t} = \\kappa \\frac{\\partial^2 \\psi}{\\partial z^2}");
+    L("PDE refused on the card", bad.archetype === "unsupported" && !bad.outputs.length && /Not supported yet/.test($("cardTypeBadge").textContent)
+      && !$("derivNote").hidden && /partial differential/.test($("derivNote").textContent) && $("loopMetaField").hidden && $("unitCheckPanel").hidden,
+      `${bad.archetype} | ${$("cardTypeBadge").textContent} | ${$("derivNote").textContent}`);
+    L("refused in the list", /Not supported yet/.test(item(5).textContent) && !item(5).querySelector(".eq-item-check"), item(5).textContent);
+    const plan = analyzeSolverArchitecture(), syms = buildVariableRegistry().map(v => v.symbol);
+    L("refused: out of the plan and the variables", plan.unsupported.length === 1 && !plan.incomplete.length && plan.steps.every(s => !s.eqs.includes(bad))
+      && !syms.includes("\\psi") && !syms.includes("\\kappa"), syms.join(" "));
+    switchTab("arch");
+    L("refused: named on the Plan", /Left out, not supported yet: Heat PDE/.test($("executionPlanContainer").textContent) && !graph.nodes.has("e:" + bad.id));
+    switchTab("code");
+    L("refused: noted on Code, not in it", /left out because their notation is not supported yet: #6/.test($("codeNote").textContent) && !/psi|kappa/.test($("codeOutputBox").textContent), $("codeNote").textContent);
+    const report = buildReportModel({ ...REPORT_DEFAULTS, ...projectData.report, equations: true, values: true });
+    L("refused: not in the report", report.equations.length === 5 && report.notes.some(n => /not supported yet/.test(n)), report.equations.length);
+    L("refused: not in the flowchart", !/Heat PDE|psi/.test(flowMermaid(buildFlowchart({ ...projectData.flowchart }), projectData.flowchart)));
+    const cases = [
+      ["\\frac{d^3 x}{dt^3} = -x", "unsupported", /above second order/], ["\\dddot{x} = -x", "unsupported", /above second order/],
+      ["\\frac{\\partial T}{\\partial t} = \\alpha \\nabla^2 T", "unsupported", /partial/], ["\\mathbf{q} = -k \\nabla T", "unsupported", /nabla|gradient/],
+      ["m \\frac{d^2x}{dt^2} + c \\frac{dx}{dt} + k x = 0", "unsupported", /alone on the left/], ["y = \\frac{dx}{dt}", "unsupported", /right side/],
+      ["\\frac{dy}{dt} = \\frac{dx}{dt} + y", "unsupported", /right side/], ["\\frac{d}{dx}\\left(k \\frac{dT}{dx}\\right) = 0", "unsupported", /of an expression/],
+      ["\\frac{d^2 x}{dt^3} = 1", "unsupported", /do not match/], ["x''' = -x", "unsupported", /primes/], ["x^{(3)} = -x", "unsupported", /primes/],
+      ["m \\ddot{x} = -k x - c \\frac{dx}{dt}", "ode", null], ["\\frac{d^2x}{dt^2} = -x", "ode", null], ["W = \\int_{0}^{1} x \\, dx", "integral", null]
+    ];
+    const wrong = cases.filter(([tex, type, msg]) => (typeIn(tex), bad.archetype !== type || (msg ? !msg.test($("derivNote").textContent) : !$("derivNote").hidden)))
+      .map(([tex]) => `${tex} -> ${bad.archetype}: ${$("derivNote").textContent}`);
+    L("unsupported notation, each kind", !wrong.length, wrong.join(" || "));
+    L("supported again once rewritten", bad.archetype === "integral" && analyzeSolverArchitecture().unsupported.length === 0);
+    // A saved project with such an equation (an older file, outputs edited by hand) is refused on opening
+    const saved = JSON.parse(JSON.stringify(__TOUR__));
+    saved.equations.push({ id: "eq_pde", name: "Old PDE", latex: "\\frac{\\partial \\psi}{\\partial t} = \\kappa \\psi", archetype: "explicit", outputs: ["\\psi"], inputs: ["\\kappa"], ioAuto: false });
+    projectData = normalizeProject(saved); refreshAll();
+    L("older file: refused on opening", projectData.equations[5].archetype === "unsupported" && !buildVariableRegistry().some(v => v.symbol === "\\psi")
+      && analyzeSolverArchitecture().steps.every(s => s.eqs.every(e => e.id !== "eq_pde")), projectData.equations[5].archetype);
+    switchTab("vault");
+  }
+
   // Tour
+  projectData = normalizeProject(__TOUR__); refreshAll(); switchTab("vault"); newEquation();
   selectEquation(projectData.equations[3].id);
   startTour();
   L("tour starts at the list", /Your equations/.test($("tourTip").textContent) && Math.abs($("tourSpot").getBoundingClientRect().left - ($("equationList").getBoundingClientRect().left - 6)) < 2, $("tourTip").textContent.slice(0, 40));

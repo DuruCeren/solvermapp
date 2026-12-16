@@ -60,7 +60,7 @@ function renderCardDerived(eq) {
   setIfIdle("cardInputs", eq.inputs.join(", "));
   setIfIdle("cardLoopMeta", eq.loopMeta);
   renderTypeBadge(eq);
-  $("loopMetaField").hidden = eq.archetype === "explicit" || eq.archetype === "function";
+  $("loopMetaField").hidden = eq.archetype === "explicit" || eq.archetype === "function" || isUnsupported(eq);
   $("loopMetaHelp").hidden = eq.archetype !== "implicit";
   $("odeHelp").hidden = eq.archetype !== "ode";
   const parts = eq.archetype === "ode" ? firstOrderOdes(eq) : [];
@@ -70,7 +70,7 @@ function renderCardDerived(eq) {
     $("ode2Help").innerHTML = `Second order: integrated as ${renderMath(x)} and its rate ${renderMath(v)}, with ${renderMath(parts[0].latex)}. ` +
       `Give both start values: the Values of ${renderMath(x)} and ${renderMath(v)}.`;
   }
-  const hint = latex ? derivativeHint(eq) : "";
+  const hint = latex && isUnsupported(eq) ? unsupportedMessage(unsupportedNotation(eq.latex)) : "";
   $("derivNote").hidden = !hint;
   $("derivNote").innerHTML = hint;
   renderConditionHelp(eq);
@@ -118,7 +118,8 @@ const TYPE_NOTATION_HELP = [
   "⊘ Implicit: the unknown is not alone on the left (x = \\cos x, P V = n R T, \\mathbf{K}\\mathbf{u} = \\mathbf{F})",
   "ẏ ODE: \\frac{dy}{dt} = …",
   "ẏ ODE, 2nd order: \\frac{d^2x}{dt^2} = … or m \\ddot{x} = … (rate: \\dot{x})",
-  "ƒ Function: \\mu(T) = …"
+  "ƒ Function: \\mu(T) = …",
+  "✕ Not supported yet: \\partial, \\nabla, derivatives above 2nd order (left out of the plan and the code)"
 ].join("\n");
 
 function renderTypeBadge(eq) {
@@ -130,7 +131,8 @@ function renderTypeBadge(eq) {
       : eq.archetype === "explicit" && /\\sum/.test(eq.latex) && latexSymbols(eq.latex).usesIndices ? "index sum"
       : eq.archetype === "integral" ? "trapezoidal rule"
       : eq.archetype === "convergence" ? "until converged"
-      : eq.archetype === "function" ? "exported as a function" : "";
+      : eq.archetype === "function" ? "exported as a function"
+      : isUnsupported(eq) ? "left out" : "";
   } catch (e) { /* incomplete equation: no method yet */ }
   $("cardTypeBadge").innerHTML = `<span class="type-sym">${ab.symbol}</span>${ab.label}${how ? `<span class="type-how">· ${escapeHtml(how)}</span>` : ""}`;
   $("cardTypeBadge").title = how === "index sum"
@@ -163,7 +165,7 @@ function renderConditionHelp(eq) {
 function renderUnitCheck(eq) {
   const panel = $("unitCheckPanel");
   $("cardUnitBadge").innerHTML = eq ? unitCheckBadge(eq) : "";
-  if (!eq || !eq.unitCheck || !eq.latex.trim()) {
+  if (!eq || !eq.unitCheck || !eq.latex.trim() || isUnsupported(eq)) {
     panel.hidden = true;
     return;
   }

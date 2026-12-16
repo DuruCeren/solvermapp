@@ -46,6 +46,7 @@ The **type** follows from how the equation is written:
 | `\frac{dT}{dt} = -k (T - T_\infty)` | ODE | RK4 (or Euler) |
 | `m \frac{d^2x}{dt^2} = -k x - c \frac{dx}{dt}` | ODE, 2nd order | RK4 on *x* and its rate ẋ; also `m \ddot{x} = …` |
 | `\mu(T) = \mu_0 e^{B/T}` | Function | a function; use `\mu` or `\mu(T)` elsewhere |
+| `\frac{\partial u}{\partial t} = …`, `\nabla^2 T`, `\frac{d^3x}{dt^3} = …` | ✕ Not supported yet | left out of the plan, the code, the report and the flowchart; the card says what to write instead |
 
 An equation is **implicit** when the unknown is not alone on the left: `x = \cos x`,
 `c^2 = a^2 + b^2`.

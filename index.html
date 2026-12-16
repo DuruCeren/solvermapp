@@ -4,6 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SolverMapp</title>
+  <meta name="description" content="SolverMapp turns the equations of a numerical model, typed in plain math or LaTeX, into the order of solution, a flowchart, a LaTeX report and a solver in Python, MATLAB or Fortran. Free, open source, runs in the browser.">
+  <link rel="canonical" href="https://duruceren.github.io/solvermapp/">
+  <!-- Link previews (GitHub, LinkedIn, X, messaging apps) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SolverMapp">
+  <meta property="og:title" content="SolverMapp: from the equations of a paper to a working solver">
+  <meta property="og:description" content="Type the equations of a model in plain math or LaTeX and get the order of solution, a flowchart, a LaTeX report and a solver in Python, MATLAB or Fortran. Free and open source, in the browser.">
+  <meta property="og:url" content="https://duruceren.github.io/solvermapp/">
+  <meta property="og:image" content="https://duruceren.github.io/solvermapp/docs/images/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="SolverMapp: the dependency graph of the N-body problem, next to the logo and the tagline">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- For search engines: what this page is -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SolverMapp",
+    "description": "From the equations of a paper to a working solver: dependency map, order of solution, flowchart, LaTeX report and solvers in Python, MATLAB and Fortran.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (web browser)",
+    "url": "https://duruceren.github.io/solvermapp/",
+    "image": "https://duruceren.github.io/solvermapp/docs/images/social-preview.png",
+    "license": "https://opensource.org/licenses/MIT",
+    "codeRepository": "https://github.com/DuruCeren/solvermapp",
+    "sameAs": "https://doi.org/10.5281/zenodo.23736203",
+    "author": { "@type": "Person", "name": "Duru Ceren Cerit", "identifier": "https://orcid.org/0009-0007-5787-7654" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "keywords": "numerical methods, equation solver, code generation, ODE, Runge-Kutta, Newton-Raphson, LaTeX, Python, MATLAB, Fortran, engineering, scientific computing"
+  }
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%20-8%2048%2048%22%3E%3Crect%20y%3D%22-8%22%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%229%22%20fill%3D%22%23e6eef7%22/%3E%3Cpath%20d%3D%22M17.97%203.5%20L17.5%203.92%20L16.9%204.33%20L16.17%204.75%20L15.33%205.17%20L14.4%205.58%20L13.41%206%20L12.36%206.42%20L11.28%206.83%20L10.2%207.25%20L9.13%207.67%20L8.11%208.08%20L7.14%208.5%20L6.26%208.92%20L5.47%209.33%20L4.8%209.75%20L4.25%2010.17%20L3.85%2010.58%20L3.6%2011%20L3.5%2011.42%20L3.56%2011.83%20L3.77%2012.25%20L4.14%2012.67%20L4.64%2013.08%20L5.28%2013.5%20L6.04%2013.92%20L6.9%2014.33%20L7.85%2014.75%20L8.86%2015.17%20L9.92%2015.58%20L11%2016%20L12.08%2016.42%20L13.14%2016.83%20L14.15%2017.25%20L15.1%2017.67%20L15.96%2018.08%20L16.72%2018.5%20L17.36%2018.92%20L17.86%2019.33%20L18.23%2019.75%20L18.44%2020.17%20L18.5%2020.58%20L18.4%2021%20L18.15%2021.42%20L17.75%2021.83%20L17.2%2022.25%20L16.53%2022.67%20L15.74%2023.08%20L14.86%2023.5%20L13.89%2023.92%20L12.87%2024.33%20L11.8%2024.75%20L10.72%2025.17%20L9.64%2025.58%20L8.59%2026%20L7.6%2026.42%20L6.67%2026.83%20L5.83%2027.25%20L5.1%2027.67%20L4.5%2028.08%20L4.03%2028.5%22%20fill%3D%22none%22%20stroke%3D%22%232f5d8a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cline%20x1%3D%2225.5%22%20y1%3D%2228.5%22%20x2%3D%2225.5%22%20y2%3D%223.5%22%20stroke%3D%22%232f5d8a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2225.5%22%20cy%3D%223.5%22%20r%3D%222.3%22%20fill%3D%22%232f5d8a%22/%3E%3Cline%20x1%3D%2230.25%22%20y1%3D%2228.5%22%20x2%3D%2230.25%22%20y2%3D%2212.75%22%20stroke%3D%22%232f5d8a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2230.25%22%20cy%3D%2212.75%22%20r%3D%222.3%22%20fill%3D%22%232f5d8a%22/%3E%3Cline%20x1%3D%2235%22%20y1%3D%2228.5%22%20x2%3D%2235%22%20y2%3D%2222%22%20stroke%3D%22%232f5d8a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2235%22%20cy%3D%2222%22%20r%3D%222.3%22%20fill%3D%22%232f5d8a%22/%3E%3Cline%20x1%3D%2239.75%22%20y1%3D%2228.5%22%20x2%3D%2239.75%22%20y2%3D%2212.75%22%20stroke%3D%22%232f5d8a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2239.75%22%20cy%3D%2212.75%22%20r%3D%222.3%22%20fill%3D%22%232f5d8a%22/%3E%3Cline%20x1%3D%2244.5%22%20y1%3D%2228.5%22%20x2%3D%2244.5%22%20y2%3D%223.5%22%20stroke%3D%22%232f5d8a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2244.5%22%20cy%3D%223.5%22%20r%3D%222.3%22%20fill%3D%22%232f5d8a%22/%3E%3C/svg%3E">
 
   <!-- KaTeX (MIT License) -->
@@ -155,7 +187,7 @@
               <dt>Summation</dt><dd>bounds from <span data-tex="\sum_{i=1}^{N}"></span></dd>
               <dt>Integral</dt><dd>bounds from <span data-tex="\int_a^b"></span>, <code>n = 100</code> intervals</dd>
               <dt>Implicit</dt><dd><code>method = newton, tol = 1e-10, max_iter = 50</code>, and <code>guess</code>, <code>min</code>, <code>max</code> to pick the branch (numbers, variables or LaTeX: <code>min = b</code>). The root plot on the card shows every root: click one to use it.</dd>
-              <dt>ODE</dt><dd><code>t = 0..t_end, steps = 100, method = rk4</code> (or <code>euler</code>), <code>save = 10</code> writes a CSV every 10 steps. The state's Value is its initial value. A second-order ODE has two states, <span data-tex="x"></span> and <span data-tex="\dot{x}"></span>: give both Values. On its right side, <span data-tex="\frac{dx}{dt}"></span> means <span data-tex="\dot{x}"></span>; elsewhere write <span data-tex="\dot{x}"></span>.</dd>
+              <dt>ODE</dt><dd><code>t = 0..t_end, steps = 100, method = rk4</code> (or <code>euler</code>), <code>save = 10</code> writes a CSV every 10 steps. The state's Value is its initial value. A second-order ODE has two states, <span data-tex="x"></span> and <span data-tex="\dot{x}"></span>: give both Values. On its right side, <span data-tex="\frac{dx}{dt}"></span> means <span data-tex="\dot{x}"></span>; elsewhere write <span data-tex="\dot{x}"></span>. Partial derivatives, <span data-tex="\nabla"></span> and derivatives above second order are not solved yet: such a card is marked ✕ Not supported yet and left out.</dd>
             </dl>
           </section>
 

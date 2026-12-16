@@ -16,7 +16,11 @@
   <a href="https://doi.org/10.5281/zenodo.23736203"><img alt="DOI" src="https://zenodo.org/badge/1436765904.svg"></a>
 </p>
 
-![The equation card: an ODE in index notation, what was found from it, and its values](docs/images/equation-card.png)
+<p align="center">
+  <a href="https://duruceren.github.io/solvermapp/"><b>▶ Open SolverMapp in your browser</b></a> · nothing to install
+</p>
+
+![From equations to code: you type the equations of the N-body problem, SolverMapp finds the order of solution and writes a Python, MATLAB or Fortran solver](docs/images/tour.gif)
 
 ## Why
 
@@ -26,7 +30,7 @@ The logo says the same thing: **-sin** drawn as a curve is the **S** (the contin
 
 ## Quick start
 
-1. Open **[the app](https://YOUR-GITHUB-USER.github.io/solvermapp/)**, or download this repository and open `index.html` in a browser. There is nothing to install or build.
+1. Open **[the app](https://duruceren.github.io/solvermapp/)**, or download this repository and open `index.html` in a browser. There is nothing to install or build.
 2. **You enter:**
    - **Equations:** one card per equation, in plain math (`Re = rho*u*D/mu`) or LaTeX
      (`R_e = \frac{\rho u D}{\mu}`).
@@ -76,7 +80,9 @@ These are planned (see [ROADMAP.md](ROADMAP.md)), but version 1.0 does not solve
 - **Boundary value problems:** conditions at both ends, e.g. a beam. ODEs are solved as initial value problems.
 - **Stiff ODEs:** steps are fixed, and there is no implicit method.
 
-> **Important in 1.0:** equations of these kinds are not yet refused. They may be read as an ordinary equation, and the exported code is then wrong. If an equation contains `\partial`, `\nabla` or a third or higher derivative, do not use its output.
+An equation with `\partial`, `\nabla`, a derivative above second order, or a derivative that is not the left side of an ODE is marked **✕ Not supported yet** on its card, with what to write instead. It is left out of the plan, the code, the report and the flowchart, so it cannot produce wrong code.
+
+> **Using 1.0.0?** It does not refuse these equations yet: it may read them as ordinary equations and export wrong code. Update to 1.0.1.
 
 ## The generated code
 

@@ -343,25 +343,64 @@ function prefillRateMeta(x, v, t) {
   if (!mv.size && mx.size) mv.size = mx.size;
 }
 
-// Why an equation with a derivative is not read as an ODE, or "".
-function derivativeHint(eq) {
-  const latex = eq.latex || "";
-  if (eq.archetype === "ode") return "";
-  const all = [];
-  for (let i = 0; i < latex.length; i++) {
-    if (latex[i] !== "\\") continue;
-    const d = derivativeAt(latex, i);
-    if (d) { all.push(d); i = d.end - 1; }
+// Every derivative in s, also inside braces: [{ start, end, order, depTex, indTex }].
+function allDerivatives(s) {
+  const found = [];
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] !== "\\") continue;
+    const d = derivativeAt(s, i);
+    if (d) { found.push(d); i = d.end - 1; }
   }
+  return found;
+}
+
+// \frac{d}{dx}( ... ): the derivative of an expression, not of one variable.
+const DERIV_OPERATOR = new RegExp(String.raw`\\[dt]?frac\s*\{\s*${D_TEX}\s*(?:\^\s*(?:\{\s*\d+\s*\}|\d))?\s*\}\s*\{\s*${D_TEX}\s*[A-Za-z\\]`);
+
+// Notation that is not solved yet (see ROADMAP.md), or "". Read as an ordinary equation it would
+// give wrong code, so such an equation gets the type "unsupported" and is left out of the plan, the
+// code, the report and the flowchart. Codes: partial, nabla, order, mismatch, prime, operator,
+// rhs (a derivative on the right side), notode (a derivative on the left, but not an ODE).
+function unsupportedNotation(latex) {
+  const s = String(latex || "");
+  if (/\\partial(?![A-Za-z])/.test(s)) return "partial";
+  if (/\\nabla(?![A-Za-z])/.test(s)) return "nabla";
+  if (/\\d{4,}ot(?![A-Za-z])/.test(s)) return "order";
+  if (/'{3,}/.test(s) || /\^\s*\{\s*\(\s*\d+\s*\)\s*\}/.test(s)) return "prime";
+  if (DERIV_OPERATOR.test(s)) return "operator";
+  const all = allDerivatives(s);
   if (!all.length) return "";
-  if (all.some(d => d.order > 2 || d.order < 0)) {
-    return `Derivatives above second order are not solved. Write it as a chain of lower-order cards: for ${renderMath("\\frac{d^3x}{dt^3} = f")}, one card ${renderMath("\\frac{dx}{dt} = w")} and one card ${renderMath("\\frac{d^2w}{dt^2} = f")}.`;
+  if (all.some(d => d.order < 0)) return "mismatch";
+  if (all.some(d => d.order > 2)) return "order";
+  const sides = s.split("=");
+  const ode = sides.length === 2 && odeLeftSide(sides[0]);
+  if (!ode || allDerivatives(sides[0]).length !== 1) {
+    return sides.length === 2 && !allDerivatives(sides[0]).length ? "rhs" : "notode";
   }
-  const lhsOnly = topLevelDerivatives(latex.split("=")[0] || "").length;
-  if (!lhsOnly) {
-    return `A derivative on the right side is not computed here. To use the rate of a second-order state, write ${renderMath("\\dot{x}")}; for an ODE, put the derivative on the left.`;
+  // On the right side of a second-order ODE, dx/dt is the rate state \dot{x}; nothing else is read.
+  const rateOk = d => {
+    if (ode.order !== 2 || d.order !== 1 || !d.indTex) return false;
+    const ind = latexSymbols(d.indTex).symbols;
+    return ind.length === 1 && (!ode.independent || preferredSpelling(ind[0]) === ode.independent);
+  };
+  return allDerivatives(sides[1]).every(rateOk) ? "" : "rhs";
+}
+
+// What the card says about an unsupported equation (HTML).
+function unsupportedMessage(code) {
+  const left = " It is left out of the plan, the code, the report and the flowchart.";
+  const chain = `write it as a chain of lower-order cards: for ${renderMath("\\frac{d^3x}{dt^3} = f")}, one card ${renderMath("\\frac{dx}{dt} = w")} and one card ${renderMath("\\frac{d^2w}{dt^2} = f")}.`;
+  switch (code) {
+    case "partial": return `Not supported yet: partial derivatives (${renderMath("\\partial")}), so partial differential equations, are not solved.${left}`;
+    case "nabla": return `Not supported yet: ${renderMath("\\nabla")} (gradient, divergence, Laplacian) is not solved.${left}`;
+    case "order": return `Not supported yet: derivatives above second order are not solved.${left} For now, ${chain}`;
+    case "mismatch": return `Not supported: the orders of the derivative do not match. Write ${renderMath("\\frac{d^2x}{dt^2}")}, with the same order above and below.${left}`;
+    case "prime": return `Not supported: derivatives written with primes (${renderMath("x'''")}) or as ${renderMath("x^{(n)}")} are not read. Write ${renderMath("\\frac{dx}{dt}")}, ${renderMath("\\frac{d^2x}{dt^2}")} or ${renderMath("\\ddot{x}")}; above second order, ${chain.replace(/\.$/, "")}.${left}`;
+    case "operator": return `Not supported yet: the derivative of an expression, ${renderMath("\\frac{d}{dx}\\left(\\dots\\right)")}, is not solved. Write the derivative of one variable on the left, ${renderMath("\\frac{dy}{dx} = \\dots")}.${left}`;
+    case "rhs": return `Not supported yet: a derivative on the right side is not computed. To use the rate of a second-order state, write ${renderMath("\\dot{x}")}; for an ODE, put the derivative on the left.${left}`;
+    case "notode": return `Not read as an ODE: put the derivative alone on the left, or times a coefficient, for example ${renderMath("m \\frac{d^2x}{dt^2} = -k x - c \\frac{dx}{dt}")}.${left}`;
+    default: return "";
   }
-  return `Not read as an ODE: put the derivative alone on the left, or times a coefficient, for example ${renderMath("m \\frac{d^2x}{dt^2} = -k x - c \\frac{dx}{dt}")}.`;
 }
 
 // \mu(T) or f(x, y) as the whole left side: { name, args }.
@@ -378,6 +417,9 @@ function functionLeftSide(lhs) {
 function detectFromLatex(latex) {
   const result = { archetype: "explicit", loopMeta: "", outputs: [], inputs: [] };
   if (!latex) return result;
+
+  // Not solved yet (PDEs, derivatives above second order, ...): no outputs, so it stays out of the plan
+  if (unsupportedNotation(latex)) return { archetype: "unsupported", loopMeta: "", outputs: [], inputs: [] };
 
   // 0. Function definition \mu(T) = ..., or an ODE: dy/dt = ..., m d^2x/dt^2 = ... (states x and \dot{x})
   const sides = latex.split("=");

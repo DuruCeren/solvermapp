@@ -4,10 +4,6 @@ Ideas and known limits, roughly by priority. Nothing here is promised. If one of
 your work, say so in an issue: that moves it up. Pull requests are welcome; please open an issue
 first for larger items.
 
-## Next (1.0.x)
-
-- **Refuse what is not supported:** an equation with `\partial`, `\nabla` or a derivative above second order should be marked *Not supported yet* and left out of the plan, code, report and flowchart. In 1.0 such equations can be misread, and their exported code is wrong.
-
 ## 1.1: ODEs of any order
 
 - `\frac{d^n x}{dt^n}`, `\dddot{x}`, and perhaps `x'''` / `x^{(n)}`, rewritten as a chain of n first-order equations, the way second-order ODEs already are.

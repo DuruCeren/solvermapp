@@ -75,6 +75,9 @@ function renderArchitectureView() {
   if (plan.incomplete.length > 0) {
     html += `<li class="note">Skipped (no equation or no output yet): ${plan.incomplete.map(eqLink).join(", ")}</li>`;
   }
+  if (plan.unsupported.length > 0) {
+    html += `<li class="note">Left out, not supported yet: ${plan.unsupported.map(eqLink).join(", ")}</li>`;
+  }
   if (projectData.equations.length === 0) {
     html = `<li class="note">Add equations in step 1 to see the plan.</li>`;
   }
@@ -108,15 +111,15 @@ let graph = { nodes: new Map(), edges: [] };
 let graphSize = { width: 0, height: 0 };
 
 function buildGraphModel(varList) {
-  const eqs = projectData.equations;
+  const eqs = projectData.equations.filter(eq => !isUnsupported(eq));
   const dep = planDependencies(eqs);
   const coupled = dep.sccCoupled;
   const eqLayer = eq => 2 * dep.levelOf.get(eq.id) + 1;
   const nodes = new Map();
   const edges = [];
 
-  eqs.forEach((eq, index) => {
-    const id = "e:" + eq.id;
+  eqs.forEach(eq => {
+    const id = "e:" + eq.id, index = projectData.equations.indexOf(eq);
     nodes.set(id, { id, type: "eq", eq, index, layer: eqLayer(eq), coupled: coupled.has(eq.id) });
   });
 

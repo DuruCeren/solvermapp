@@ -16,7 +16,8 @@ const ARCHETYPE_BADGES = {
   integral:    { label: "Integral",         symbol: "∫" },
   implicit:    { label: "Implicit",         symbol: "⊘" },
   ode:         { label: "ODE",              symbol: "ẏ" },
-  function:    { label: "Function",         symbol: "ƒ" }
+  function:    { label: "Function",         symbol: "ƒ" },
+  unsupported: { label: "Not supported yet", symbol: "✕" }
 };
 
 function typeChip(arch) {
