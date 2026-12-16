@@ -135,6 +135,19 @@ err = np.max(np.abs(np.array(sp["c"]) - c_exact))
 print("Species c(2) RK4", sp["c"], "exact expm", c_exact.tolist(), "max err", err, "| c_tot", sp["c_tot"])
 if err > 1e-8: ok_all = False
 
+# ODEs above second order (chains of first-order equations) against their exact solutions at t = 2
+ho = res["projects"]["highorder"]["sim"]
+e = math.exp(-2.0)
+exact = {
+    "x": e, "x_dot": -e, "x_ddot": e,                                   # x''' = -x: x = e^-t
+    "y": e * math.cos(2), "y_dot": -e * (math.cos(2) + math.sin(2)),    # y'''' = -4y: y = e^-t cos t
+    "y_ddot": 2 * e * math.sin(2), "y_dddot": 2 * e * (math.cos(2) - math.sin(2)),
+    "z": 3 * e, "z_dot": -2 * e, "z_ddot": e,                           # (D + 1)^3 z = 0: z = (1 + t) e^-t
+}
+err = max(abs(ho[k] - v) for k, v in exact.items())
+print("Higher-order ODEs at t = 2 (RK4, 200 steps): max error vs exact", err)
+if err > 1e-8: ok_all = False
+
 # Trajectory files: same header and values in every language
 for key in res["projects"]:
     d = os.path.join(out2, key)

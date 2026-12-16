@@ -6,6 +6,20 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **ODEs of any order, up to fifth:** `\frac{d^3x}{dt^3} = ...`, `\frac{d^n x}{dt^n}`, `\dddot{x}` and `\ddddot{x}`, alone or times a coefficient. A card of order n is integrated as a chain of n first-order equations, the way second-order ODEs already were.
+  - The states are x, ẋ, ẍ, `\dddot{x}`, `\ddddot{x}` (code names `x`, `x_dot`, `x_ddot`, `x_dddot`, `x_ddddot`). Each needs a start value; their unit and description are filled in from x (m, m/s, m/s^2, ...).
+  - On the right side, the lower derivatives are the states: `\frac{d^2x}{dt^2}` or `\ddot{x}` in a third-order ODE is ẍ.
+  - The card, the code comments and the report say the order and name the states; the type badge shows *3rd order*, *4th order*, ...
+  - Plain math: `d3x/dt3` (and any order up to 9 in the notation).
+- Export test against exact solutions: x''' = -x, y'''' = -4y (written with dots), and a third-order equation with a coefficient and lower derivatives on the right side; Python, Fortran and the browser agree with the exact values to 3e-10.
+
+### Changed
+
+- The Values table of an ODE card lists its states first, in order (x, ẋ, ẍ), then the other inputs.
+- Derivatives above fifth order are refused (*Not supported yet*); before, everything above second order was.
+
 ## [1.0.1] - 2026-12-16
 
 ### Fixed

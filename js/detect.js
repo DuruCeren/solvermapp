@@ -190,9 +190,15 @@ const D_TEX = String.raw`(?:\\mathrm\s*\{\s*d\s*\}|d)`;
 const DERIV_NUM = new RegExp(String.raw`^\s*${D_TEX}\s*(?:\^\s*(?:\{\s*(\d+)\s*\}|(\d)))?\s*(\S[\s\S]*?)\s*$`);
 const DERIV_DEN = new RegExp(String.raw`^\s*${D_TEX}\s*([\s\S]+?)\s*(?:\^\s*(?:\{\s*(\d+)\s*\}|(\d)))?\s*$`);
 
+// ODEs up to this order are integrated; their states are x, \dot{x}, \ddot{x}, \dddot{x}, \ddddot{x}.
+const MAX_ODE_ORDER = 5;
+const DOT_ACCENTS = ["", "dot", "ddot", "dddot", "ddddot"];
+const ORDINALS = ["", "first", "second", "third", "fourth", "fifth"];
+const orderShort = n => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
+
 // A derivative starting at s[i] (a backslash): \frac{d^n y}{dt^n} (also \dfrac, \tfrac, \mathrm{d}) or
-// \ddot{y}_i (time derivative, order 2; \dot{y} stays a name: \dot{m} is a mass flow).
-// { start, end, order, depTex (y with its subscript), indTex (t, or null for \ddot) } or null.
+// \ddot{y}_i, \dddot{y}, \ddddot{y} (time derivatives of order 2 to 4; \dot{y} stays a name: \dot{m} is a mass flow).
+// { start, end, order, depTex (y with its subscript), indTex (t, or null for the dots) } or null.
 function derivativeAt(s, i) {
   const rest = s.slice(i);
   if (/^\\[dt]?frac(?![A-Za-z])/.test(rest)) {
@@ -203,7 +209,7 @@ function derivativeAt(s, i) {
     const order = +(num[1] || num[2] || 1), denOrder = +(den[2] || den[3] || 1);
     return { start: i, end: b.end, order: order === denOrder ? order : -1, depTex: num[3], indTex: den[1] };
   }
-  const dots = /^\\(d{2,3})ot(?![A-Za-z])/.exec(rest);
+  const dots = /^\\(d{2,4})ot(?![A-Za-z])/.exec(rest);
   if (dots) {
     const g = readTexArg(s, i + dots[0].length);
     if (!g) return null;
@@ -231,14 +237,14 @@ function topLevelDerivatives(s) {
   return found;
 }
 
-// The left side of an ODE: \frac{dy}{dt}, \frac{d^2 y}{dt^2} or \ddot{y}, alone or times a coefficient
+// The left side of an ODE: \frac{dy}{dt}, \frac{d^n y}{dt^n} or \ddot{y}, \dddot{y}, alone or times a coefficient
 // (m \frac{d^2x}{dt^2}, \rho c_p \frac{dT}{dt}). { dependent, independent (null: from the settings),
 // indices, order, coeff (LaTeX, "" for none), depTex } or null.
 function odeLeftSide(lhs) {
   const found = topLevelDerivatives(lhs);
   if (found.length !== 1) return null;
   const d = found[0];
-  if (d.order !== 1 && d.order !== 2) return null;
+  if (d.order < 1 || d.order > MAX_ODE_ORDER) return null;
   const depInfo = latexSymbols(d.depTex);
   const dep = depInfo.symbols, ind = d.indTex ? latexSymbols(d.indTex).symbols : null;
   if (dep.length !== 1 || (ind && ind.length !== 1)) return null;
@@ -263,35 +269,44 @@ function odeLeftSide(lhs) {
   };
 }
 
-// The order of an ODE card (1 or 2); 1 for anything else.
+// The order of an ODE card (1 to MAX_ODE_ORDER); 1 for anything else.
 function odeOrder(eq) {
   if (!eq || eq.archetype !== "ode") return 1;
   const o = odeLeftSide((eq.latex || "").split("=")[0] || "");
   return o ? o.order : 1;
 }
 
-// The rate of a second-order state: x -> \dot{x}, \mathbf{r}_i -> \dot{\mathbf{r}}_i (an index stays outside).
-function rateTex(depTex) {
+// The k-th derivative of a state, as a state of a higher-order ODE: x -> \dot{x} (k = 1), \ddot{x},
+// \dddot{x}, \ddddot{x}; \mathbf{r}_i -> \dot{\mathbf{r}}_i (an index stays outside).
+function rateTex(depTex, k = 1) {
   const t = String(depTex).trim();
+  const acc = DOT_ACCENTS[k];
   const m = /^([\s\S]*?)(_(?:\{([^{}]*)\}|([A-Za-z0-9])))$/.exec(t);
-  if (m && m[1] && parseIndexList(m[3] !== undefined ? m[3] : m[4])) return `\\dot{${m[1]}}${m[2]}`;
-  return `\\dot{${t}}`;
+  if (m && m[1] && parseIndexList(m[3] !== undefined ? m[3] : m[4])) return `\\${acc}{${m[1]}}${m[2]}`;
+  return `\\${acc}{${t}}`;
 }
 
-function rateSymbol(depTex) {
-  const sym = latexSymbols(rateTex(depTex)).symbols;
+function rateSymbol(depTex, k = 1) {
+  const sym = latexSymbols(rateTex(depTex, k)).symbols;
   return sym.length === 1 ? preferredSpelling(sym[0]) : null;
 }
 
-// dx/dt on the right side of a second-order ODE is the rate state: \frac{dx}{dt} -> \dot{x}.
-function rhsWithRates(rhs, independent) {
+// On the right side of an ODE of order n, a lower derivative is a state: \frac{dx}{dt} -> \dot{x},
+// \frac{d^2x}{dt^2} -> \ddot{x} (for n >= 3). A derivative with respect to another variable stays.
+function rhsDerivativeIsState(d, order, independent) {
+  if (!d || d.order < 1 || d.order >= order) return false;
+  if (!d.indTex) return true; // \ddot{x}, \dddot{x}: time derivatives
+  const ind = latexSymbols(d.indTex).symbols;
+  return ind.length === 1 && (!independent || preferredSpelling(ind[0]) === independent);
+}
+
+function rhsWithRates(rhs, independent, order = 2) {
   let out = "";
   for (let i = 0; i < rhs.length; i++) {
     if (rhs[i] === "\\") {
       const d = derivativeAt(rhs, i);
-      const ind = d && d.indTex && latexSymbols(d.indTex).symbols;
-      if (d && d.order === 1 && ind && ind.length === 1 && preferredSpelling(ind[0]) === independent) {
-        out += ` ${rateTex(d.depTex)} `;
+      if (rhsDerivativeIsState(d, order, independent)) {
+        out += ` ${rateTex(d.depTex, d.order)} `;
         i = d.end - 1;
         continue;
       }
@@ -302,26 +317,27 @@ function rhsWithRates(rhs, independent) {
 }
 
 // An ODE card as first-order equations, the form every solver integrates: a card with a coefficient
-// becomes dy/dt = (rhs) / coeff; a second-order card m x'' = F becomes the pair
-// dx/dt = \dot{x} and d\dot{x}/dt = F / m (states x and \dot{x}). Other cards are returned as they are.
+// becomes dy/dt = (rhs) / coeff; a card of order n becomes a chain of n equations with the states
+// x, \dot{x}, ..., e.g. m x'' = F gives dx/dt = \dot{x} and d\dot{x}/dt = F / m, and x''' = f gives
+// dx/dt = \dot{x}, d\dot{x}/dt = \ddot{x}, d\ddot{x}/dt = f. Other cards are returned as they are.
 function firstOrderOdes(eq) {
   const [lhs, ...rest] = (eq.latex || "").split("=");
   const ode = odeLeftSide(lhs || "");
   if (!ode || (ode.order === 1 && !ode.coeff)) return [eq];
   const t = odeVariables(eq).independent;
+  const n = ode.order;
   let rhs = rest.join("=").trim() || "0";
-  if (ode.order === 2) rhs = rhsWithRates(rhs, t);
+  if (n > 1) rhs = rhsWithRates(rhs, t, n);
   if (ode.coeff === "-1") rhs = `-\\left(${rhs}\\right)`;
   else if (ode.coeff) rhs = `\\frac{${rhs}}{${ode.coeff}}`;
   const symbols = [...new Set([...eq.inputs, ...eq.outputs])];
   const part = (suffix, latex, output) => ({ ...eq, id: `${eq.id}~${suffix}`, card: eq, latex, outputs: [output], inputs: symbols });
-  if (ode.order === 1) return [part("1", `\\frac{d${ode.depTex}}{d${t}} = ${rhs}`, eq.outputs[0] || ode.dependent)];
-  const v = rateTex(ode.depTex);
-  const vSym = eq.outputs[1] || rateSymbol(ode.depTex);
-  return [
-    part("x", `\\frac{d${ode.depTex}}{d${t}} = ${v}`, eq.outputs[0] || ode.dependent),
-    part("v", `\\frac{d${v}}{d${t}} = ${rhs}`, vSym)
-  ];
+  if (n === 1) return [part("1", `\\frac{d${ode.depTex}}{d${t}} = ${rhs}`, eq.outputs[0] || ode.dependent)];
+  const tex = k => (k === 0 ? ode.depTex : rateTex(ode.depTex, k));
+  const sym = k => eq.outputs[k] || (k === 0 ? ode.dependent : rateSymbol(ode.depTex, k));
+  const suffix = k => (k === 0 ? "x" : n === 2 ? "v" : "d" + k);
+  return Array.from({ length: n }, (_, k) =>
+    part(suffix(k), `\\frac{d${tex(k)}}{d${t}} = ${k < n - 1 ? tex(k + 1) : rhs}`, sym(k)));
 }
 
 // Unit of a rate: m and s -> m/s; kg m^-3 and s -> (kg m^-3)/s.
@@ -332,15 +348,31 @@ function rateUnit(unit, per) {
   return `${simple(unit) ? unit : `(${unit})`}/${den}`;
 }
 
-// A new rate state gets a start value, unit, size and description from its state, once.
-function prefillRateMeta(x, v, t) {
-  if (!x || !v) return;
+// Unit of a k-th derivative: m and s -> m/s (k = 1), m/s^2, m/s^3; m/s and s -> (m/s)/s^2.
+function derivativeUnit(unit, per, k) {
+  if (k === 1) return rateUnit(unit, per);
+  const simple = u => /^[^\s/()·*^]+$/.test(u);
+  const den = `${simple(per) ? per : `(${per})`}^${k}`;
+  if (unit === "1" || unit === "-") return `1/${den}`;
+  return `${simple(unit) ? unit : `(${unit})`}/${den}`;
+}
+
+// The new states of an ODE of order n (\dot{x}, \ddot{x}, ...) get a start value, unit, size and
+// description from the state x, once. states: [x, \dot{x}, ...], t: the independent variable.
+function prefillRateMeta(states, t) {
+  const [x, ...rates] = states;
+  if (!x) return;
   const meta = projectData.variableMeta;
   const mx = meta[x] || {}, mt = meta[t] || {};
-  const mv = meta[v] || (meta[v] = { initVal: "0" });
-  if (!mv.desc) mv.desc = mx.desc ? `Rate of change of ${mx.desc.charAt(0).toLowerCase()}${mx.desc.slice(1)}` : `Rate of change of ${codeOf(x)}`;
-  if (!mv.units && mx.units && mt.units) mv.units = rateUnit(mx.units.trim(), mt.units.trim());
-  if (!mv.size && mx.size) mv.size = mx.size;
+  const of = mx.desc ? `${mx.desc.charAt(0).toLowerCase()}${mx.desc.slice(1)}` : codeOf(x);
+  rates.forEach((v, i) => {
+    if (!v) return;
+    const k = i + 1;
+    const mv = meta[v] || (meta[v] = { initVal: "0" });
+    if (!mv.desc) mv.desc = k === 1 ? `Rate of change of ${of}` : `${ORDINALS[k].charAt(0).toUpperCase()}${ORDINALS[k].slice(1)} derivative of ${of}`;
+    if (!mv.units && mx.units && mt.units) mv.units = derivativeUnit(mx.units.trim(), mt.units.trim(), k);
+    if (!mv.size && mx.size) mv.size = mx.size;
+  });
 }
 
 // Every derivative in s, also inside braces: [{ start, end, order, depTex, indTex }].
@@ -365,39 +397,34 @@ function unsupportedNotation(latex) {
   const s = String(latex || "");
   if (/\\partial(?![A-Za-z])/.test(s)) return "partial";
   if (/\\nabla(?![A-Za-z])/.test(s)) return "nabla";
-  if (/\\d{4,}ot(?![A-Za-z])/.test(s)) return "order";
+  if (/\\d{5,}ot(?![A-Za-z])/.test(s)) return "order";
   if (/'{3,}/.test(s) || /\^\s*\{\s*\(\s*\d+\s*\)\s*\}/.test(s)) return "prime";
   if (DERIV_OPERATOR.test(s)) return "operator";
   const all = allDerivatives(s);
   if (!all.length) return "";
   if (all.some(d => d.order < 0)) return "mismatch";
-  if (all.some(d => d.order > 2)) return "order";
+  if (all.some(d => d.order > MAX_ODE_ORDER)) return "order";
   const sides = s.split("=");
   const ode = sides.length === 2 && odeLeftSide(sides[0]);
   if (!ode || allDerivatives(sides[0]).length !== 1) {
     return sides.length === 2 && !allDerivatives(sides[0]).length ? "rhs" : "notode";
   }
-  // On the right side of a second-order ODE, dx/dt is the rate state \dot{x}; nothing else is read.
-  const rateOk = d => {
-    if (ode.order !== 2 || d.order !== 1 || !d.indTex) return false;
-    const ind = latexSymbols(d.indTex).symbols;
-    return ind.length === 1 && (!ode.independent || preferredSpelling(ind[0]) === ode.independent);
-  };
-  return allDerivatives(sides[1]).every(rateOk) ? "" : "rhs";
+  // On the right side of an ODE of order n, the lower time derivatives are its states (dx/dt is \dot{x})
+  return allDerivatives(sides[1]).every(d => rhsDerivativeIsState(d, ode.order, ode.independent)) ? "" : "rhs";
 }
 
 // What the card says about an unsupported equation (HTML).
 function unsupportedMessage(code) {
   const left = " It is left out of the plan, the code, the report and the flowchart.";
-  const chain = `write it as a chain of lower-order cards: for ${renderMath("\\frac{d^3x}{dt^3} = f")}, one card ${renderMath("\\frac{dx}{dt} = w")} and one card ${renderMath("\\frac{d^2w}{dt^2} = f")}.`;
+  const chain = `write it as a chain of lower-order cards: for ${renderMath("\\frac{d^6x}{dt^6} = f")}, one card ${renderMath("\\frac{dx}{dt} = w")} and one card ${renderMath("\\frac{d^5w}{dt^5} = f")}.`;
   switch (code) {
     case "partial": return `Not supported yet: partial derivatives (${renderMath("\\partial")}), so partial differential equations, are not solved.${left}`;
     case "nabla": return `Not supported yet: ${renderMath("\\nabla")} (gradient, divergence, Laplacian) is not solved.${left}`;
-    case "order": return `Not supported yet: derivatives above second order are not solved.${left} For now, ${chain}`;
+    case "order": return `Not supported yet: derivatives above fifth order are not solved.${left} For now, ${chain}`;
     case "mismatch": return `Not supported: the orders of the derivative do not match. Write ${renderMath("\\frac{d^2x}{dt^2}")}, with the same order above and below.${left}`;
-    case "prime": return `Not supported: derivatives written with primes (${renderMath("x'''")}) or as ${renderMath("x^{(n)}")} are not read. Write ${renderMath("\\frac{dx}{dt}")}, ${renderMath("\\frac{d^2x}{dt^2}")} or ${renderMath("\\ddot{x}")}; above second order, ${chain.replace(/\.$/, "")}.${left}`;
+    case "prime": return `Not supported: derivatives written with primes (${renderMath("x'''")}) or as ${renderMath("x^{(n)}")} are not read. Write ${renderMath("\\frac{dx}{dt}")}, ${renderMath("\\frac{d^3x}{dt^3}")} or ${renderMath("\\dddot{x}")}.${left}`;
     case "operator": return `Not supported yet: the derivative of an expression, ${renderMath("\\frac{d}{dx}\\left(\\dots\\right)")}, is not solved. Write the derivative of one variable on the left, ${renderMath("\\frac{dy}{dx} = \\dots")}.${left}`;
-    case "rhs": return `Not supported yet: a derivative on the right side is not computed. To use the rate of a second-order state, write ${renderMath("\\dot{x}")}; for an ODE, put the derivative on the left.${left}`;
+    case "rhs": return `Not supported yet: this derivative on the right side is not computed. On the right side of an ODE of order n, the lower derivatives of its state are states (${renderMath("\\frac{dx}{dt}")} is ${renderMath("\\dot{x}")}); elsewhere, write the state itself, ${renderMath("\\dot{x}")} or ${renderMath("\\ddot{x}")}. For an ODE, put the derivative on the left.${left}`;
     case "notode": return `Not read as an ODE: put the derivative alone on the left, or times a coefficient, for example ${renderMath("m \\frac{d^2x}{dt^2} = -k x - c \\frac{dx}{dt}")}.${left}`;
     default: return "";
   }
@@ -421,7 +448,7 @@ function detectFromLatex(latex) {
   // Not solved yet (PDEs, derivatives above second order, ...): no outputs, so it stays out of the plan
   if (unsupportedNotation(latex)) return { archetype: "unsupported", loopMeta: "", outputs: [], inputs: [] };
 
-  // 0. Function definition \mu(T) = ..., or an ODE: dy/dt = ..., m d^2x/dt^2 = ... (states x and \dot{x})
+  // 0. Function definition \mu(T) = ..., or an ODE: dy/dt = ..., m d^2x/dt^2 = ... (states x and \dot{x}), d^3x/dt^3 = ...
   const sides = latex.split("=");
   if (sides.length === 2) {
     const fn = functionLeftSide(sides[0]);
@@ -432,10 +459,10 @@ function detectFromLatex(latex) {
     const ode = odeLeftSide(sides[0]);
     if (ode) {
       const ind = ode.independent || "t";
-      const rhs = latexSymbols(ode.order === 2 ? rhsWithRates(sides[1], ind) : sides[1]).symbols;
+      const rhs = latexSymbols(ode.order > 1 ? rhsWithRates(sides[1], ind, ode.order) : sides[1]).symbols;
       const coeff = ode.coeff ? latexSymbols(ode.coeff).symbols : [];
-      const rate = ode.order === 2 ? rateSymbol(ode.depTex) : null;
-      return { archetype: "ode", order: ode.order, loopMeta: odeDefaultSettings(ind), outputs: rate ? [ode.dependent, rate] : [ode.dependent],
+      const rates = Array.from({ length: ode.order - 1 }, (_, k) => rateSymbol(ode.depTex, k + 1));
+      return { archetype: "ode", order: ode.order, loopMeta: odeDefaultSettings(ind), outputs: [ode.dependent, ...rates],
         inputs: [...new Set([...coeff, ...rhs, ind])] };
     }
   }

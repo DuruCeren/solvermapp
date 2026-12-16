@@ -204,7 +204,7 @@ try {
     L("refused: not in the report", report.equations.length === 5 && report.notes.some(n => /not supported yet/.test(n)), report.equations.length);
     L("refused: not in the flowchart", !/Heat PDE|psi/.test(flowMermaid(buildFlowchart({ ...projectData.flowchart }), projectData.flowchart)));
     const cases = [
-      ["\\frac{d^3 x}{dt^3} = -x", "unsupported", /above second order/], ["\\dddot{x} = -x", "unsupported", /above second order/],
+      ["\\frac{d^6 x}{dt^6} = -x", "unsupported", /above fifth order/], ["\\frac{d^3 x}{dt^3} = \\frac{d^3 y}{dt^3}", "unsupported", /right side/],
       ["\\frac{\\partial T}{\\partial t} = \\alpha \\nabla^2 T", "unsupported", /partial/], ["\\mathbf{q} = -k \\nabla T", "unsupported", /nabla|gradient/],
       ["m \\frac{d^2x}{dt^2} + c \\frac{dx}{dt} + k x = 0", "unsupported", /alone on the left/], ["y = \\frac{dx}{dt}", "unsupported", /right side/],
       ["\\frac{dy}{dt} = \\frac{dx}{dt} + y", "unsupported", /right side/], ["\\frac{d}{dx}\\left(k \\frac{dT}{dx}\\right) = 0", "unsupported", /of an expression/],
@@ -214,6 +214,25 @@ try {
     const wrong = cases.filter(([tex, type, msg]) => (typeIn(tex), bad.archetype !== type || (msg ? !msg.test($("derivNote").textContent) : !$("derivNote").hidden)))
       .map(([tex]) => `${tex} -> ${bad.archetype}: ${$("derivNote").textContent}`);
     L("unsupported notation, each kind", !wrong.length, wrong.join(" || "));
+    // ODEs of any order (1.1): a chain of first-order equations with the states x, \dot{x}, \ddot{x}, ...
+    projectData.variableMeta["x"] = { initVal: "1", units: "m", desc: "Position" }; projectData.variableMeta["t"] = { initVal: "0", units: "s", desc: "Time" };
+    projectData.variableMeta["c"] = { initVal: "2", units: "1/s", desc: "Damping rate" };
+    typeIn("\\frac{d^3 x}{dt^3} = -c \\ddot{x}");
+    L("3rd order: detected", bad.archetype === "ode" && bad.outputs.join(" ") === "x \\dot{x} \\ddot{x}" && /3rd order/.test($("cardTypeBadge").textContent)
+      && $("derivNote").hidden && !$("ode2Help").hidden && /Third order/.test($("ode2Help").textContent) && /3 start values/.test($("ode2Help").textContent),
+      `${bad.archetype} ${bad.outputs.join(" ")} | ${$("cardTypeBadge").textContent} | ${$("ode2Help").textContent}`);
+    { const m = projectData.variableMeta;
+      L("3rd order: units and descriptions of the new states", m["\\dot{x}"]?.units === "m/s" && m["\\ddot{x}"]?.units === "m/s^2" && m["\\ddot{x}"]?.desc === "Second derivative of position"
+        && unitCheckResult(bad).state === "ok", JSON.stringify([m["\\dot{x}"], m["\\ddot{x}"], unitCheckResult(bad).state])); }
+    { const sys = analyzeSolverArchitecture().steps.flatMap(s => s.units).find(u => u.kind === "ode");
+      L("3rd order: one ODE system of three states", sys && sys.system.states.join(" ") === "x \\dot{x} \\ddot{x}", sys && JSON.stringify(sys.system.states));
+      const py = generatePythonCode(analyzeSolverArchitecture(), buildVariableRegistry());
+      L("3rd order: code integrates x_ddot", /x_ddot_rate/.test(py) && /third order, integrated as x, x_dot and x_ddot/.test(py), py.slice(0, 300)); }
+    typeIn("\\ddddot{y} = -4 y");
+    L("4th order with dots", bad.archetype === "ode" && bad.outputs.length === 4 && bad.outputs[3] === "\\dddot{y}" && /4th order/.test($("cardTypeBadge").textContent), bad.outputs.join(" "));
+    typeIn("d3x/dt3 = -x");
+    L("plain math d3x/dt3", bad.latex === "\\frac{d^3x}{dt^3} = -x" && bad.archetype === "ode", bad.latex);
+    typeIn("W = \\int_{0}^{1} x \\, dx");
     L("supported again once rewritten", bad.archetype === "integral" && analyzeSolverArchitecture().unsupported.length === 0);
     // A saved project with such an equation (an older file, outputs edited by hand) is refused on opening
     const saved = JSON.parse(JSON.stringify(__TOUR__));

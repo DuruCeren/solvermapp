@@ -250,6 +250,8 @@ function typeText(e, f) {
     const parts = firstOrderOdes(e.eq);
     const split = parts.length === 2
       ? ` Second order: it is integrated as the first-order pair ${listJoin(parts.map(p => f.math(p.latex)))}.`
+      : parts.length > 2
+      ? ` ${ORDINALS[parts.length].charAt(0).toUpperCase()}${ORDINALS[parts.length].slice(1)} order: it is integrated as the first-order system ${listJoin(parts.map(p => f.math(p.latex)))}.`
       : parts[0] !== e.eq ? ` It is integrated as ${f.math(parts[0].latex)}.` : "";
     return `Integrated over ${f.math(o.independent)} from ${f.math(o.from)} to ${f.math(o.to)} with the ${ODE_METHODS[o.method].label} method in ${f.count(o.steps)} steps, starting from the start value of ${outs}` +
       (e.systemWith.length ? `, together with ${listJoin(e.systemWith.map(x => f.eqRef(x)))}.` : ".") +

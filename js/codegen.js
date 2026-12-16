@@ -110,7 +110,7 @@ function odeCardComments(system, c) {
   return system.cards.flatMap(eq => {
     const lines = [`${c} ${eq.name || "Untitled"}: ${eq.latex}`];
     const parts = firstOrderOdes(eq);
-    if (parts.length === 2) lines.push(`${c}   second order, integrated as ${parts.map(p => codeOf(p.outputs[0])).join(" and ")}: ${parts.map(p => p.latex).join(" ; ")}`);
+    if (parts.length > 1) lines.push(`${c}   ${ORDINALS[parts.length]} order, integrated as ${listJoin(parts.map(p => codeOf(p.outputs[0])))}: ${parts.map(p => p.latex).join(" ; ")}`);
     return lines;
   });
 }

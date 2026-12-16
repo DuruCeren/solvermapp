@@ -173,6 +173,7 @@
                 <tr><td data-tex="\mathbf{K}\mathbf{u} = \mathbf{F}"></td><td>⊘ Implicit</td><td>a direct linear solve, when linear in the unknown</td></tr>
                 <tr><td data-tex="\frac{dT}{dt} = -k\,(T - T_\infty)"></td><td>ẏ ODE</td><td>RK4 (or Euler)</td></tr>
                 <tr><td data-tex="m\,\frac{d^2x}{dt^2} = -k x - c\,\frac{dx}{dt}"></td><td>ẏ ODE, 2nd order</td><td>RK4 on <span data-tex="x"></span> and its rate <span data-tex="\dot{x}"></span>; also <span data-tex="m\ddot{x} = \dots"></span></td></tr>
+                <tr><td data-tex="\frac{d^3x}{dt^3} = -c\,\ddot{x}"></td><td>ẏ ODE, 3rd to 5th order</td><td>RK4 on <span data-tex="x, \dot{x}, \ddot{x}"></span>; also <span data-tex="\dddot{x} = \dots"></span></td></tr>
                 <tr><td data-tex="\mu(T) = \mu_0\, e^{B/T}"></td><td>ƒ Function</td><td>a function; use <span data-tex="\mu"></span> or <span data-tex="\mu(T)"></span> elsewhere</td></tr>
               </tbody>
             </table>
@@ -187,7 +188,7 @@
               <dt>Summation</dt><dd>bounds from <span data-tex="\sum_{i=1}^{N}"></span></dd>
               <dt>Integral</dt><dd>bounds from <span data-tex="\int_a^b"></span>, <code>n = 100</code> intervals</dd>
               <dt>Implicit</dt><dd><code>method = newton, tol = 1e-10, max_iter = 50</code>, and <code>guess</code>, <code>min</code>, <code>max</code> to pick the branch (numbers, variables or LaTeX: <code>min = b</code>). The root plot on the card shows every root: click one to use it.</dd>
-              <dt>ODE</dt><dd><code>t = 0..t_end, steps = 100, method = rk4</code> (or <code>euler</code>), <code>save = 10</code> writes a CSV every 10 steps. The state's Value is its initial value. A second-order ODE has two states, <span data-tex="x"></span> and <span data-tex="\dot{x}"></span>: give both Values. On its right side, <span data-tex="\frac{dx}{dt}"></span> means <span data-tex="\dot{x}"></span>; elsewhere write <span data-tex="\dot{x}"></span>. Partial derivatives, <span data-tex="\nabla"></span> and derivatives above second order are not solved yet: such a card is marked ✕ Not supported yet and left out.</dd>
+              <dt>ODE</dt><dd><code>t = 0..t_end, steps = 100, method = rk4</code> (or <code>euler</code>), <code>save = 10</code> writes a CSV every 10 steps. The state's Value is its initial value. An ODE of order n has n states, <span data-tex="x"></span>, <span data-tex="\dot{x}"></span>, <span data-tex="\ddot{x}"></span>, …: give each a Value. On its right side, a lower derivative is a state (<span data-tex="\frac{dx}{dt}"></span> means <span data-tex="\dot{x}"></span>); elsewhere write <span data-tex="\dot{x}"></span>. Partial derivatives, <span data-tex="\nabla"></span> and derivatives above fifth order are not solved yet: such a card is marked ✕ Not supported yet and left out.</dd>
             </dl>
           </section>
 
