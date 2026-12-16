@@ -138,6 +138,20 @@
       "\\tau": V("0", "1", "Trace"), "d": V("0", "1", "Partial column sums")
     }
   };
+  // ODEs above second order, against exact solutions (test_exports.py): x = e^-t, y = e^-t cos t, z = (1 + t) e^-t
+  projects.highorder = {
+    equations: [
+      E("Third order", "\\frac{d^3 x}{dt^3} = -x", { loopMeta: "t = 0..2, steps = 200, method = rk4, save = 20" }),
+      E("Fourth order, dots", "\\ddddot{y} = -4 y", { loopMeta: "t = 0..2, steps = 200, method = rk4" }),
+      E("Third order, coefficient and lower derivatives", "m \\frac{d^3 z}{dt^3} = -3 m \\ddot{z} - 3 m \\frac{dz}{dt} - m z", { loopMeta: "t = 0..2, steps = 200, method = rk4" })
+    ],
+    variableMeta: {
+      "x": V("1", "m", "x"), "\\dot{x}": V("-1", "m/s", "x'"), "\\ddot{x}": V("1", "m/s^2", "x''"),
+      "y": V("1", "m", "y"), "\\dot{y}": V("-1", "m/s", "y'"), "\\ddot{y}": V("0", "m/s^2", "y''"), "\\dddot{y}": V("2", "m/s^3", "y'''"),
+      "z": V("1", "m", "z"), "\\dot{z}": V("0", "m/s", "z'"), "\\ddot{z}": V("-1", "m/s^2", "z''"), "m": V("2", "kg", "Mass"),
+      "t": V("0", "s", "Time")
+    }
+  };
   projects.species = {
     indices: "i, j = 1..M",
     equations: [

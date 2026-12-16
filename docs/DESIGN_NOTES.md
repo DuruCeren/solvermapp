@@ -412,10 +412,21 @@ options) and `flowchart` (Flowchart tab options), defaults filled in on load.
   rewritten for every solver as the first-order pair `dx/dt = \dot{x}`, `d\dot{x}/dt = F / m`
   (`firstOrderOdes`); a coefficient in front of a first-order derivative is divided out. The new rate
   state gets its value, unit, size and description from its state once (`prefillRateMeta`).
+- **ODEs of any order** (1.1): up to `MAX_ODE_ORDER` = 5. `firstOrderOdes` turns a card of order n
+  into n first-order parts, `dx/dt = \dot{x}`, `d\dot{x}/dt = \ddot{x}`, ..., the last with the right side
+  (divided by the coefficient). The states are named with dot accents (`rateTex(depTex, k)`:
+  `\dot`, `\ddot`, `\dddot`, `\ddddot`; code names `x_dot` ... `x_ddddot`), which KaTeX draws and
+  readers know; that is why the limit is five: a sixth-order ODE would need a fifth derivative as a
+  state, with no accent. On the right side, `rhsWithRates` reads a lower time derivative as its state
+  (`rhsDerivativeIsState`); `unsupportedNotation` uses the same rule. `prefillRateMeta` fills unit
+  (`derivativeUnit`: m, m/s, m/s^2), description ("Second derivative of ...") and size of every new
+  state. The unit check gives a dotted left side (`\dddot{x}`) the unit of x / t^n. Second-order
+  output (code, report, flowchart) is unchanged, so the snapshots are too. Checked against exact
+  solutions in `test_exports.py` (project `highorder`).
 - **Refusing what is not solved** (1.0.1): `unsupportedNotation` finds `\partial`, `\nabla`,
-  derivatives above second order, primes / `x^{(n)}`, `\frac{d}{dx}(...)`, mismatched orders, and
-  derivatives that are not the left side of an ODE (on the right only the rate `dx/dt` of a
-  second-order ODE is read). `detectFromLatex` then returns the type `unsupported` with no outputs;
+  derivatives above fifth order (second order in 1.0.1), primes / `x^{(n)}`, `\frac{d}{dx}(...)`,
+  mismatched orders, and derivatives that are not the left side of an ODE (on the right only the
+  lower time derivatives of an ODE's state are read). `detectFromLatex` then returns the type `unsupported` with no outputs;
   `isUnsupported` keeps the equation out of `isComplete` (so out of the plan, code, report and
   flowchart), out of `buildVariableRegistry`, the dependency graph and `callableMap`, and the card
   shows `unsupportedMessage`. Reading such an equation as an ordinary one gave wrong code without a

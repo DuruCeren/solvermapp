@@ -15,7 +15,7 @@ const Latex = (() => {
   ).split(" "));
   // Commands whose single argument forms one symbol name.
   const SYMBOL_WRAPPERS = new Set([
-    "hat", "widehat", "bar", "overline", "dot", "ddot", "vec", "tilde", "widetilde",
+    "hat", "widehat", "bar", "overline", "dot", "ddot", "dddot", "ddddot", "vec", "tilde", "widetilde",
     "mathbf", "boldsymbol", "bm", "mathcal", "mathbb", "mathsf", "mathit", "mathrm"
   ]);
   const RELATIONS = new Set(["approx", "equiv", "simeq", "coloneqq", "triangleq", "propto"]);

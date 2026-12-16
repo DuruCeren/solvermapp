@@ -91,7 +91,7 @@ function latexToCode(tex, symbols, nameOf = codeOf, collapse = [], opts = {}) {
   const calls = latexSymbols(tex).calls;
   const held = []; // __n__ placeholders: sums and indexed symbols, written back at the end
   let code = normalizeSubscripts(tex)
-    .replace(/\\(mathbf|boldsymbol|bm|vec|hat|bar|dot|tilde|underline)\s+([A-Za-z])/g, "\\$1{$2}")
+    .replace(/\\(mathbf|boldsymbol|bm|vec|hat|bar|dot|ddot|dddot|ddddot|tilde|underline)\s+([A-Za-z])/g, "\\$1{$2}")
     .replace(/\\log_\{?10\}?/g, "\\logten ")
     .replace(/\\left\s*\\\|([\s\S]*?)\\right\s*\\\|/g, "\\normfn($1)")
     .replace(/\\(?:left\s*\\)?lVert([\s\S]*?)\\(?:right\s*\\)?rVert/g, "\\normfn($1)")

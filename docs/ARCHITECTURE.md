@@ -27,7 +27,7 @@ The consequences:
 | `js/demo.js` | The built-in demo project as data (`defaultData`). |
 | `js/state.js` | Storage keys, theme, project defaults and `normalizeProject`, loading, auto-save, undo. |
 | `js/plain-math.js` | Plain math → LaTeX (`PlainMath`, `typedToLatex`). |
-| `js/detect.js` | Reading an equation: symbols, step suffixes, sums, integrals, ODEs (first and second order), functions, implicit unknowns, notation that is not supported yet (`unsupportedNotation`); `detectFromLatex` gives type, outputs, inputs. |
+| `js/detect.js` | Reading an equation: symbols, step suffixes, sums, integrals, ODEs (any order up to fifth, `MAX_ODE_ORDER`), functions, implicit unknowns, notation that is not supported yet (`unsupportedNotation`); `detectFromLatex` gives type, outputs, inputs. |
 | `js/registry.js` | `buildVariableRegistry`: every symbol with its role, size, code name, where it is used. |
 | `js/latex-symbols.js` | `Latex`: symbol reader used by the unit check. |
 | `js/units.js` | `Units`: unit parsing and SI dimensions. |

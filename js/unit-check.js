@@ -530,12 +530,13 @@ function unitCheckResult(eq, varList = buildVariableRegistry()) {
     const vars = varList.map(v => ({ symbol: v.symbol, unit: v.units, nonscalar: !!v.shape }));
     indexRanges().forEach((r, letter) => vars.push({ symbol: letter, unit: "1" }));
     const ode = eq.archetype === "ode" && odeLeftSide((eq.latex || "").split("=")[0] || "");
-    if (ode && ode.order === 2) {
+    if (ode && ode.order >= 2) {
+      // the left side written with dots (\ddot{x}, \dddot{x}): the unit of x / t^n
       const unitOf = sym => (varList.find(v => v.symbol === sym) || {}).units || "";
       const ux = unitOf(ode.dependent), ut = unitOf(odeVariables(eq).independent);
-      const unit = ux && ut ? `(${ux})/(${ut})^2` : "";
+      const unit = ux && ut ? `(${ux})/(${ut})^${ode.order}` : "";
       const base = ode.dependent;
-      vars.push({ symbol: `\\ddot{${base}}`, unit, nonscalar: looksNonScalar(base) });
+      if (DOT_ACCENTS[ode.order]) vars.push({ symbol: `\\${DOT_ACCENTS[ode.order]}{${base}}`, unit, nonscalar: looksNonScalar(base) });
     }
     return UnitCheck.check(latex, vars);
   } catch (err) {

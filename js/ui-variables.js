@@ -240,7 +240,9 @@ function renderEqVariableTable(allVars = buildVariableRegistry()) {
   $("eqVarsPanel").hidden = !eq || !eq.latex.trim();
   if (!eq) return;
   const bySymbol = new Map(allVars.map(v => [v.symbol, v]));
-  const vars = [...new Set([...eq.inputs, ...eq.outputs])].map(s => bySymbol.get(s)).filter(Boolean);
+  // An ODE lists its states first, in order (x, \dot{x}, \ddot{x}): their start values belong together
+  const order = eq.archetype === "ode" ? [...eq.outputs, ...eq.inputs] : [...eq.inputs, ...eq.outputs];
+  const vars = [...new Set(order)].map(s => bySymbol.get(s)).filter(Boolean);
   vars.sort((x, y) => needsValue(y) - needsValue(x));
   const ranges = latexSymbols(eq.latex).usesIndices && projectData.indices;
   $("eqVarsIndices").hidden = !ranges;

@@ -61,6 +61,7 @@ The type of each equation follows from how it is written, so there is no menu to
 | `P V = n R T` (unknown not alone on the left) | Implicit | Newton–Raphson, or a direct linear solve |
 | `\frac{dT}{dt} = -k (T - T_\infty)` | ODE | RK4 or Euler; coupled ODEs as one system |
 | `m \frac{d^2x}{dt^2} = F` or `m \ddot{x} = F` | Second-order ODE | rewritten as two first-order ODEs |
+| `\frac{d^3x}{dt^3} = f`, `\dddot{x} = f`, up to fifth order | Higher-order ODE | rewritten as a chain of first-order ODEs (states x, ẋ, ẍ, …) |
 | `\mu(T) = \mu_0 e^{B/T}` | Function | a function in the code, used as `\mu` or `\mu(T)` |
 
 It also handles:
@@ -75,12 +76,12 @@ It also handles:
 
 These are planned (see [ROADMAP.md](ROADMAP.md)), but version 1.0 does not solve them:
 
-- **ODEs above second order** (`\frac{d^3x}{dt^3} = ...`). For now, write the equation as a chain: `\frac{dx}{dt} = w` and `\frac{d^2 w}{dt^2} = ...`.
+- **ODEs above fifth order** (`\frac{d^6x}{dt^6} = ...`). For now, write the equation as a chain: `\frac{dx}{dt} = w` and `\frac{d^5 w}{dt^5} = ...`.
 - **Partial differential equations** (`\frac{\partial u}{\partial t}`, `\nabla^2`). The planned approach is the method of lines in 1-D.
 - **Boundary value problems:** conditions at both ends, e.g. a beam. ODEs are solved as initial value problems.
 - **Stiff ODEs:** steps are fixed, and there is no implicit method.
 
-An equation with `\partial`, `\nabla`, a derivative above second order, or a derivative that is not the left side of an ODE is marked **✕ Not supported yet** on its card, with what to write instead. It is left out of the plan, the code, the report and the flowchart, so it cannot produce wrong code.
+An equation with `\partial`, `\nabla`, a derivative above fifth order, or a derivative that is not the left side of an ODE is marked **✕ Not supported yet** on its card, with what to write instead. It is left out of the plan, the code, the report and the flowchart, so it cannot produce wrong code.
 
 > **Using 1.0.0?** It does not refuse these equations yet: it may read them as ordinary equations and export wrong code. Update to 1.0.1.
 

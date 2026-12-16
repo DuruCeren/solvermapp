@@ -28,7 +28,7 @@ Type each equation in **plain math** or **LaTeX**; the preview shows how it was 
   - Greek words become letters: `rho` → ρ.
   - `_` starts a subscript: `c_p` → c<sub>p</sub>, `T_inf` → T<sub>∞</sub>.
   - A longer name stays one variable: `Re` → R<sub>e</sub>.
-- Derivatives: `dT/dt`, `d2x/dt2`.
+- Derivatives: `dT/dt`, `d2x/dt2`, `d3x/dt3`.
 
 Sums, integrals and vectors need LaTeX.
 
@@ -45,8 +45,9 @@ The **type** follows from how the equation is written:
 | `\mathbf{K}\mathbf{u} = \mathbf{F}` | Implicit | a direct linear solve, when linear in the unknown |
 | `\frac{dT}{dt} = -k (T - T_\infty)` | ODE | RK4 (or Euler) |
 | `m \frac{d^2x}{dt^2} = -k x - c \frac{dx}{dt}` | ODE, 2nd order | RK4 on *x* and its rate ẋ; also `m \ddot{x} = …` |
+| `\frac{d^3x}{dt^3} = -c \ddot{x}` | ODE, 3rd order (up to 5th) | RK4 on *x*, ẋ, ẍ; also `\dddot{x} = …`, `\ddddot{x} = …` |
 | `\mu(T) = \mu_0 e^{B/T}` | Function | a function; use `\mu` or `\mu(T)` elsewhere |
-| `\frac{\partial u}{\partial t} = …`, `\nabla^2 T`, `\frac{d^3x}{dt^3} = …` | ✕ Not supported yet | left out of the plan, the code, the report and the flowchart; the card says what to write instead |
+| `\frac{\partial u}{\partial t} = …`, `\nabla^2 T`, `\frac{d^6x}{dt^6} = …` | ✕ Not supported yet | left out of the plan, the code, the report and the flowchart; the card says what to write instead |
 
 An equation is **implicit** when the unknown is not alone on the left: `x = \cos x`,
 `c^2 = a^2 + b^2`.
@@ -69,7 +70,8 @@ An equation is **implicit** when the unknown is not alone on the left: `x = \cos
 **ODEs:**
 - The Value of a state is its initial value.
 - A second-order ODE has two states, *x* and ẋ: give both a Value.
-- On the right side of that ODE, `\frac{dx}{dt}` means ẋ. Elsewhere, write `\dot{x}`.
+- An ODE of order n has n states, *x*, ẋ, ẍ, `\dddot{x}`, `\ddddot{x}` (up to fifth order): give each a Value. Their units are filled in from *x*.
+- On the right side of an ODE, a lower derivative is a state: `\frac{dx}{dt}` means ẋ, and in a third-order ODE `\frac{d^2x}{dt^2}` means ẍ. Elsewhere, write `\dot{x}` or `\ddot{x}`.
 
 ## Switches: *Applies when*
 

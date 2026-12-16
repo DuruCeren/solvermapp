@@ -4,13 +4,6 @@ Ideas and known limits, roughly by priority. Nothing here is promised. If one of
 your work, say so in an issue: that moves it up. Pull requests are welcome; please open an issue
 first for larger items.
 
-## 1.1: ODEs of any order
-
-- `\frac{d^n x}{dt^n}`, `\dddot{x}`, and perhaps `x'''` / `x^{(n)}`, rewritten as a chain of n first-order equations, the way second-order ODEs already are.
-  - States: x, \dot{x}, \ddot{x}, then numbered names.
-  - Each state needs an initial value, and its unit follows automatically (m, m/s, m/s^2, ...).
-- Tests against exact solutions (e.g. x''' = -x).
-
 ## 1.2: Partial differential equations (1-D, method of lines)
 
 - **Notation:** `\frac{\partial u}{\partial t}`, `\frac{\partial^2 u}{\partial x^2}`, `\nabla^2`.
@@ -23,6 +16,8 @@ first for larger items.
 - **Later, on request:** 2-D rectangular grids. Irregular geometries (finite elements) are out of scope.
 
 ## Also planned
+
+- **ODEs above fifth order and prime notation:** states above `\ddddot{x}` need numbered names, and `x'''` / `x^{(n)}` need a rule that keeps `T'` (a fluctuation) a name. 1.1 reads ODEs up to fifth order written with `d^n` or dots.
 
 - **Boundary value problems by shooting:** guess the missing initial values, integrate, and let Newton-Raphson match the far boundary (e.g. a beam).
 - **Markdown report**: a second report writer next to LaTeX. The report model is already separate from the LaTeX writer, so this needs only a new writer.

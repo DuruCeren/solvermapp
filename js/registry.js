@@ -22,7 +22,7 @@ function autoCodeName(sym) {
   if (!sym) return "var";
   let name = sym
     .replace(/\\(?:mathbf|boldsymbol|bm|vec|underline|mathrm|mathit|mathsf)\s*\{([^}]*)\}/g, "$1") // \mathbf{u} -> u
-    .replace(/\\(dot|ddot|hat|bar|tilde|widehat|widetilde|overline)\s*\{([^}]*)\}/g, "$2_$1")   // \dot{m} -> m_dot
+    .replace(/\\(dot|ddot|dddot|ddddot|hat|bar|tilde|widehat|widetilde|overline)\s*\{([^}]*)\}/g, "$2_$1")   // \dot{m} -> m_dot
     .replace(/\\infty/g, "inf").replace(/\\/g, "").replace(/[{}]/g, "")
     .replace(/[^a-zA-Z0-9_]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") || "var";
   if (/^[0-9]/.test(name)) name = "v_" + name;
@@ -112,8 +112,8 @@ function buildVariableRegistry() {
       const { independent } = odeVariables(eq);
       eq.outputs.forEach(o => { touch(o).args = [independent]; });
       touch(independent).independentOf = label;
-      const [x, v] = eq.outputs;
-      if (v && allVars[x].indexedBy && !allVars[v].indexedBy) allVars[v].indexedBy = allVars[x].indexedBy;
+      const [x, ...rates] = eq.outputs; // the derivatives of an ODE of order n are indexed like its state
+      rates.forEach(v => { if (allVars[x].indexedBy && !allVars[v].indexedBy) allVars[v].indexedBy = allVars[x].indexedBy; });
     }
   });
 

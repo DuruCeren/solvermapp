@@ -64,11 +64,16 @@ function renderCardDerived(eq) {
   $("loopMetaHelp").hidden = eq.archetype !== "implicit";
   $("odeHelp").hidden = eq.archetype !== "ode";
   const parts = eq.archetype === "ode" ? firstOrderOdes(eq) : [];
-  $("ode2Help").hidden = parts.length !== 2;
+  $("ode2Help").hidden = parts.length < 2;
   if (parts.length === 2) {
     const [x, v] = parts.map(p => p.outputs[0]);
     $("ode2Help").innerHTML = `Second order: integrated as ${renderMath(x)} and its rate ${renderMath(v)}, with ${renderMath(parts[0].latex)}. ` +
       `Give both start values: the Values of ${renderMath(x)} and ${renderMath(v)}.`;
+  } else if (parts.length > 2) {
+    const states = parts.map(p => p.outputs[0]);
+    const order = ORDINALS[parts.length];
+    $("ode2Help").innerHTML = `${order.charAt(0).toUpperCase()}${order.slice(1)} order: integrated as ${listJoin(states.map(s => renderMath(s)))}, with ` +
+      `${listJoin(parts.slice(0, -1).map(p => renderMath(p.latex)))}. Give all ${parts.length} start values: the Values of ${listJoin(states.map(s => renderMath(s)))}.`;
   }
   const hint = latex && isUnsupported(eq) ? unsupportedMessage(unsupportedNotation(eq.latex)) : "";
   $("derivNote").hidden = !hint;
@@ -118,8 +123,9 @@ const TYPE_NOTATION_HELP = [
   "⊘ Implicit: the unknown is not alone on the left (x = \\cos x, P V = n R T, \\mathbf{K}\\mathbf{u} = \\mathbf{F})",
   "ẏ ODE: \\frac{dy}{dt} = …",
   "ẏ ODE, 2nd order: \\frac{d^2x}{dt^2} = … or m \\ddot{x} = … (rate: \\dot{x})",
+  "ẏ ODE, up to 5th order: \\frac{d^3x}{dt^3} = … or \\dddot{x} = … (states \\dot{x}, \\ddot{x})",
   "ƒ Function: \\mu(T) = …",
-  "✕ Not supported yet: \\partial, \\nabla, derivatives above 2nd order (left out of the plan and the code)"
+  "✕ Not supported yet: \\partial, \\nabla, derivatives above 5th order (left out of the plan and the code)"
 ].join("\n");
 
 function renderTypeBadge(eq) {
@@ -127,7 +133,7 @@ function renderTypeBadge(eq) {
   let how = "";
   try {
     how = eq.archetype === "implicit" ? (eq.outputs.length && equationPlan(eq).linear ? "linear solve" : "Newton–Raphson")
-      : eq.archetype === "ode" ? (odeOrder(eq) === 2 ? "2nd order · " : "") + (ODE_METHODS[(loopSettings(eq).method || "rk4").trim().toLowerCase()]?.short || "")
+      : eq.archetype === "ode" ? (odeOrder(eq) > 1 ? `${orderShort(odeOrder(eq))} order · ` : "") + (ODE_METHODS[(loopSettings(eq).method || "rk4").trim().toLowerCase()]?.short || "")
       : eq.archetype === "explicit" && /\\sum/.test(eq.latex) && latexSymbols(eq.latex).usesIndices ? "index sum"
       : eq.archetype === "integral" ? "trapezoidal rule"
       : eq.archetype === "convergence" ? "until converged"
@@ -336,7 +342,7 @@ function applyDetection(eq) {
   syncType(eq, d);
   if (eq.typeAuto) eq.loopMeta = d.loopMeta;
   if (eq.ioAuto) { eq.outputs = d.outputs; eq.inputs = d.inputs; }
-  if (d.archetype === "ode" && d.order === 2 && eq.ioAuto) prefillRateMeta(d.outputs[0], d.outputs[1], odeVariables(eq).independent);
+  if (d.archetype === "ode" && d.order > 1 && eq.ioAuto) prefillRateMeta(d.outputs, odeVariables(eq).independent);
 }
 
 function syncType(eq, d = detectFromLatex(eq.latex.trim())) {

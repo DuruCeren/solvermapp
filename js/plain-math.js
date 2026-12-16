@@ -126,10 +126,11 @@ const PlainMath = (() => {
     function factor() {
       const f = unary();
       const next = tokens[i + 1];
-      // d2x/dt2: second derivative
-      if (f.id && /^d2[A-Za-z]/.test(f.id) && isOp("/") && next && next.k === "id" && /^d[A-Za-z]\w*2$/.test(next.v)) {
+      // d2x/dt2, d3x/dt3: higher derivatives (the same order above and below)
+      const high = f.id && /^d([2-9])[A-Za-z]/.exec(f.id);
+      if (high && isOp("/") && next && next.k === "id" && new RegExp(`^d[A-Za-z]\\w*${high[1]}$`).test(next.v)) {
         i += 2;
-        return { tex: `\\frac{d^2${name(f.id.slice(2))}}{d${name(next.v.slice(1, -1))}^2}`, kind: "frac" };
+        return { tex: `\\frac{d^${high[1]}${name(f.id.slice(2))}}{d${name(next.v.slice(1, -1))}^${high[1]}}`, kind: "frac" };
       }
       if (f.id && /^d[A-Za-z]/.test(f.id) && isOp("/") && next && next.k === "id" && /^d[A-Za-z]/.test(next.v)) {
         i += 2;
