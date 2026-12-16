@@ -132,9 +132,10 @@ function analyzeSolverArchitecture() {
   const finalOutputs = varList.filter(v => v.role === "Final Output").map(v => v.symbol);
 
   const dep = planDependencies(projectData.equations.filter(isComplete));
-  const incomplete = projectData.equations.filter(eq => !isComplete(eq));
+  const incomplete = projectData.equations.filter(eq => !isComplete(eq) && !isUnsupported(eq));
+  const unsupported = projectData.equations.filter(isUnsupported);
   return {
-    globalInputs, stateVars, finalOutputs, incomplete,
+    globalInputs, stateVars, finalOutputs, incomplete, unsupported,
     steps: dep.steps,
     coupledSteps: dep.steps.filter(s => s.coupled),
     warnings: dep.warnings,

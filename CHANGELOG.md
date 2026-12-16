@@ -6,6 +6,18 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Equations in notation that is not solved yet are now refused instead of misread. They get the type **✕ Not supported yet**, the card says why and what to write instead, and they are left out of the plan, the dependency graph, the variables, the code, the report and the flowchart. The Plan, Code and Report tabs say which equations were left out. This covers:
+  - partial derivatives (`\partial`) and `\nabla`;
+  - derivatives above second order (`\frac{d^3x}{dt^3}`, `\dddot{x}`), and derivatives written with primes (`x'''`) or as `x^{(n)}`;
+  - a derivative of an expression (`\frac{d}{dx}\left(k \frac{dT}{dx}\right)`);
+  - a derivative on the right side, except `\frac{dx}{dt}` in a second-order ODE (the rate state);
+  - a derivative on the left side that is not an ODE (`m \ddot{x} + c \dot{x} + k x = 0` written as a sum);
+  - derivatives whose orders do not match (`\frac{d^2x}{dt^3}`).
+
+  In 1.0.0 such equations could be read as ordinary equations, and their exported code was wrong. Saved projects are checked again when they are opened.
+
 ## [1.0.0] - 2026-10-28
 
 First public release.

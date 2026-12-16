@@ -76,7 +76,9 @@ These are planned (see [ROADMAP.md](ROADMAP.md)), but version 1.0 does not solve
 - **Boundary value problems:** conditions at both ends, e.g. a beam. ODEs are solved as initial value problems.
 - **Stiff ODEs:** steps are fixed, and there is no implicit method.
 
-> **Important in 1.0:** equations of these kinds are not yet refused. They may be read as an ordinary equation, and the exported code is then wrong. If an equation contains `\partial`, `\nabla` or a third or higher derivative, do not use its output.
+An equation with `\partial`, `\nabla`, a derivative above second order, or a derivative that is not the left side of an ODE is marked **✕ Not supported yet** on its card, with what to write instead. It is left out of the plan, the code, the report and the flowchart, so it cannot produce wrong code.
+
+> **Using 1.0.0?** It does not refuse these equations yet: it may read them as ordinary equations and export wrong code. Update to 1.0.1.
 
 ## The generated code
 

@@ -289,13 +289,14 @@ function freeIndices(eq) {
 // inputs written as \mu(T) that no equation computes (given as a function to fill in).
 function callableMap() {
   const map = new Map();
-  const produced = new Set(projectData.equations.flatMap(e => e.outputs));
-  projectData.equations.forEach(eq => {
+  const eqs = projectData.equations.filter(eq => !isUnsupported(eq));
+  const produced = new Set(eqs.flatMap(e => e.outputs));
+  eqs.forEach(eq => {
     if (eq.archetype !== "function" || !eq.outputs[0]) return;
     const fn = functionLeftSide((eq.latex || "").split("=")[0] || "");
     map.set(eq.outputs[0], fn ? fn.args : []);
   });
-  projectData.equations.forEach(eq => latexSymbols(eq.latex).calls.forEach((args, raw) => {
+  eqs.forEach(eq => latexSymbols(eq.latex).calls.forEach((args, raw) => {
     const sym = preferredSpelling(raw);
     if (!produced.has(sym) && !map.has(sym)) map.set(sym, args.map(preferredSpelling));
   }));

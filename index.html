@@ -155,7 +155,7 @@
               <dt>Summation</dt><dd>bounds from <span data-tex="\sum_{i=1}^{N}"></span></dd>
               <dt>Integral</dt><dd>bounds from <span data-tex="\int_a^b"></span>, <code>n = 100</code> intervals</dd>
               <dt>Implicit</dt><dd><code>method = newton, tol = 1e-10, max_iter = 50</code>, and <code>guess</code>, <code>min</code>, <code>max</code> to pick the branch (numbers, variables or LaTeX: <code>min = b</code>). The root plot on the card shows every root: click one to use it.</dd>
-              <dt>ODE</dt><dd><code>t = 0..t_end, steps = 100, method = rk4</code> (or <code>euler</code>), <code>save = 10</code> writes a CSV every 10 steps. The state's Value is its initial value. A second-order ODE has two states, <span data-tex="x"></span> and <span data-tex="\dot{x}"></span>: give both Values. On its right side, <span data-tex="\frac{dx}{dt}"></span> means <span data-tex="\dot{x}"></span>; elsewhere write <span data-tex="\dot{x}"></span>.</dd>
+              <dt>ODE</dt><dd><code>t = 0..t_end, steps = 100, method = rk4</code> (or <code>euler</code>), <code>save = 10</code> writes a CSV every 10 steps. The state's Value is its initial value. A second-order ODE has two states, <span data-tex="x"></span> and <span data-tex="\dot{x}"></span>: give both Values. On its right side, <span data-tex="\frac{dx}{dt}"></span> means <span data-tex="\dot{x}"></span>; elsewhere write <span data-tex="\dot{x}"></span>. Partial derivatives, <span data-tex="\nabla"></span> and derivatives above second order are not solved yet: such a card is marked ✕ Not supported yet and left out.</dd>
             </dl>
           </section>
 

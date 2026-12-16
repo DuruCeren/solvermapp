@@ -545,7 +545,7 @@ function unitCheckResult(eq, varList = buildVariableRegistry()) {
 
 // Small badge for the equation list and the graph; empty when the check is off.
 function unitCheckBadge(eq, varList) {
-  if (!eq.unitCheck || !eq.latex.trim()) return "";
+  if (!eq.unitCheck || !eq.latex.trim() || isUnsupported(eq)) return "";
   const state = unitCheckResult(eq, varList).state;
   return CHECK_LABELS[state] ? `<span class="eq-item-check eq-item-check-${state}">${CHECK_LABELS[state]}</span>` : "";
 }

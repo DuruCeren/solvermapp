@@ -89,6 +89,7 @@ function buildReportModel(opts) {
   const references = [];
   const refOf = new Map();
   projectData.equations.forEach(eq => {
+    if (isUnsupported(eq)) return;
     const author = eq.author.trim(), year = eq.year.trim(), text = eq.source.trim();
     if (!author && !text) return;
     const id = [author, year, text].join("|");
@@ -180,6 +181,7 @@ function buildReportModel(opts) {
     .forEach(v => notes.push(`${escapeHtml(displaySymbol(v))} is used as a function but not defined by an equation: the exported code returns its Start value.`));
   const noLatex = projectData.equations.filter(eq => !eq.latex.trim()).length;
   if (noLatex) notes.push(`${noLatex} equation(s) without LaTeX are left out.`);
+  if (plan.unsupported.length) notes.push(`${plan.unsupported.length} equation(s) in notation that is not supported yet are left out.`);
   if (opts.references && opts.equations && !references.length) notes.push("No references yet: fill in the author, year or Reference fields of the equation cards.");
   if (opts.references && !opts.equations && references.length) notes.push("References are cited from the Equations section; turn it on to include them.");
 

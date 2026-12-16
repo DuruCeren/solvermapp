@@ -411,8 +411,16 @@ options) and `flowchart` (Flowchart tab options), defaults filled in on load.
 - **Second-order ODEs**: `m \frac{d^2x}{dt^2} = F` or `m \ddot{x} = F` (order from `odeOrder`) is
   rewritten for every solver as the first-order pair `dx/dt = \dot{x}`, `d\dot{x}/dt = F / m`
   (`firstOrderOdes`); a coefficient in front of a first-order derivative is divided out. The new rate
-  state gets its value, unit, size and description from its state once (`prefillRateMeta`). When an
-  equation with a derivative is not read as an ODE, the card says why (`derivativeHint`).
+  state gets its value, unit, size and description from its state once (`prefillRateMeta`).
+- **Refusing what is not solved** (1.0.1): `unsupportedNotation` finds `\partial`, `\nabla`,
+  derivatives above second order, primes / `x^{(n)}`, `\frac{d}{dx}(...)`, mismatched orders, and
+  derivatives that are not the left side of an ODE (on the right only the rate `dx/dt` of a
+  second-order ODE is read). `detectFromLatex` then returns the type `unsupported` with no outputs;
+  `isUnsupported` keeps the equation out of `isComplete` (so out of the plan, code, report and
+  flowchart), out of `buildVariableRegistry`, the dependency graph and `callableMap`, and the card
+  shows `unsupportedMessage`. Reading such an equation as an ordinary one gave wrong code without a
+  warning, so refusing is safer than guessing. `y'` and `y''` stay names (`T'` is often a
+  fluctuation); three primes are refused.
 - **Math display without a connection**: KaTeX is loaded from a CDN. If it cannot load, equations
   are shown as LaTeX source, a notice explains it and offers to retry, and the app retries by itself
   when the connection returns (`loadMath`, `showMathState`). Nothing else depends on KaTeX.

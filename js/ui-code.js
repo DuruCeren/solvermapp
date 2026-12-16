@@ -21,6 +21,7 @@ function renderCodeExportView() {
 
   const notes = [];
   if (plan.incomplete.length) notes.push(`${plan.incomplete.length} equation(s) skipped because they have no equation or output yet.`);
+  if (plan.unsupported.length) notes.push(`${plan.unsupported.length} equation(s) left out because their notation is not supported yet: ${plan.unsupported.map(eq => "#" + (projectData.equations.indexOf(eq) + 1)).join(", ")}.`);
   if (plan.coupledSteps.length) notes.push(`${plan.coupledSteps.length} coupled block(s) are solved by fixed-point iteration: check the starting guesses in the Start column.`);
   const arrays = [...indexedArrays(plan, varList).keys()];
   if (arrays.length) notes.push(`Indexed inputs become arrays over their sum's range: ${arrays.map(s => codeOf(s)).join(", ")}. Give a list (1, 2, 3) in the Start column, or one value for all elements.`);

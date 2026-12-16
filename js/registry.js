@@ -45,9 +45,14 @@ function isValidIdentifier(name) {
   return /^[A-Za-z][A-Za-z0-9_]*$/.test(name);
 }
 
-// Equations that can take part in the plan: they need LaTeX and at least one output.
+// Written in notation that is not solved yet (\partial, \nabla, d^3x/dt^3, ...): left out of
+// the plan, the code, the report and the flowchart, and its symbols are not variables.
+const isUnsupported = eq => eq.archetype === "unsupported";
+
+// Equations that can take part in the plan: they need LaTeX and at least one output, and a type
+// that is solved.
 function isComplete(eq) {
-  return !!(eq.latex.trim() && eq.outputs.length > 0);
+  return !!(eq.latex.trim() && eq.outputs.length > 0 && !isUnsupported(eq));
 }
 
 // Size of a vector or matrix from the Size column: "3", "N" (vector), "3x3", "N x M", "3,3"
@@ -79,6 +84,7 @@ function buildVariableRegistry() {
   const allVars = {};
   const touch = sym => allVars[sym] || (allVars[sym] = { usedAsInputIn: [], producedBy: [], isStateVar: false, args: null, definedAsFunction: "", independentOf: "" });
   projectData.equations.forEach(eq => {
+    if (isUnsupported(eq)) return;
     const isSelfLoopEq = (eq.archetype === "marching" || eq.archetype === "convergence" || eq.archetype === "ode");
     const label = eq.name || "Untitled equation";
     eq.inputs.forEach(sym => touch(sym).usedAsInputIn.push(label));
@@ -112,7 +118,7 @@ function buildVariableRegistry() {
   });
 
   // The bounds of the declared indices (N in i = 1..N) are inputs too
-  if (projectData.equations.some(eq => latexSymbols(eq.latex).usesIndices)) {
+  if (projectData.equations.some(eq => !isUnsupported(eq) && latexSymbols(eq.latex).usesIndices)) {
     indexRangeSymbols().forEach(sym => { touch(sym).usedAsInputIn.push("Indices"); });
   }
 
