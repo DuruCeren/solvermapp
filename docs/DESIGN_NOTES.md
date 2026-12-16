@@ -423,8 +423,8 @@ options) and `flowchart` (Flowchart tab options), defaults filled in on load.
   state. The unit check gives a dotted left side (`\dddot{x}`) the unit of x / t^n. Second-order
   output (code, report, flowchart) is unchanged, so the snapshots are too. Checked against exact
   solutions in `test_exports.py` (project `highorder`).
-- **Refusing what is not solved** (1.0.1): `unsupportedNotation` finds `\partial`, `\nabla`,
-  derivatives above fifth order (second order in 1.0.1), primes / `x^{(n)}`, `\frac{d}{dx}(...)`,
+- **Refusing what is not solved** (1.1): `unsupportedNotation` finds `\partial`, `\nabla`,
+  derivatives above fifth order, primes / `x^{(n)}`, `\frac{d}{dx}(...)`,
   mismatched orders, and derivatives that are not the left side of an ODE (on the right only the
   lower time derivatives of an ODE's state are read). `detectFromLatex` then returns the type `unsupported` with no outputs;
   `isUnsupported` keeps the equation out of `isComplete` (so out of the plan, code, report and
